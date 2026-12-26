@@ -761,18 +761,13 @@ function motif(base,high){
 /* ---------- voz ---------- */
 let VOICE=null;
 const HAS_TTS='speechSynthesis' in window;
-// voz de homem: os nomes abaixo são masculinos; o Android não diz o gênero, então ali a voz fica mais grave pelo tom
-const isMale=v=>/daniel|ant[oô]nio|felipe|ricardo|duarte|\bmale|masculin/i.test(v.name);
-function pickVoice(){if(!HAS_TTS)return;try{
-  const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)),br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));
-  VOICE=br.find(v=>isMale(v)&&v.localService)||br.find(isMale)||br[0]||vs.find(isMale)||vs[0]||null;
-}catch(e){}}
+function pickVoice(){if(!HAS_TTS)return;try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;}catch(e){}}
 if(HAS_TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 function hush(){if(HAS_TTS)try{speechSynthesis.cancel();}catch(e){}}
 function say(text,onend){
   if(!save.voice||!HAS_TTS)return false;
   const u=new SpeechSynthesisUtterance(text.replace(/[▶★]/g,''));
-  u.lang='pt-BR';if(VOICE)u.voice=VOICE;u.rate=.92;u.pitch=VOICE&&isMale(VOICE)?1.2:.7;
+  u.lang='pt-BR';if(VOICE)u.voice=VOICE;u.rate=.92;u.pitch=1.2;
   if(onend){u.onend=onend;u.onerror=onend;}
   window.__pipoU=u;
   const ss=speechSynthesis;
