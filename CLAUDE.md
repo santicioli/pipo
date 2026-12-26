@@ -32,7 +32,7 @@ Uma nova fase `notes` só precisa de uma entrada em `LEVELS`, e uma música nova
 
 **Cancelamento de temporizadores (`epoch`).** `tick()` incrementa `epoch`, o que invalida todos os callbacks pendentes de `later()` e `sayThen()`. Use `later()` em vez de `setTimeout` para tudo que estiver ligado à tela ou rodada atual; caso contrário, o callback pode disparar depois que o jogador já saiu dali.
 
-**Áudio e voz.** Os sons são sintetizados com Web Audio (`tone`); não há arquivos de áudio. Chame `ac()` nos handlers de gestos do usuário para que o AudioContext possa iniciar. A fala usa `speechSynthesis` com uma voz em português; `sayThen` tem um tempo limite de segurança, então o jogo continua mesmo com a voz desligada ou indisponível.
+**Áudio e voz.** Os sons são sintetizados com Web Audio; não há arquivos de áudio. Notas musicais usam `ring` (timbre de sino; `dur` é quando ele é abafado) e avisos como acerto, erro e estrelas usam `tone`. Chame `ac()` nos handlers de gestos do usuário para que o AudioContext possa iniciar. A fala usa `speechSynthesis` com uma voz em português; `sayThen` tem um tempo limite de segurança, então o jogo continua mesmo com a voz desligada ou indisponível.
 
 **Desenho da pauta.** Tudo é SVG em strings, montado por `staff()` / `noteSVG()`. A posição vertical é o `step`: 0 é a linha de baixo (E4), +1 por linha ou espaço; portanto, valores pares são linhas e ímpares são espaços. `NOTES` associa os ids das notas (apenas C4–C5) a step, frequência, cor, letra escrita no sino (`letter`: C, D, E…) e nome falado (`say`: Dó, Ré, Mi…). As respostas são tocadas em sinos de mesa, montados por `bells()`. Melodias são pares `[idDaNota, tempos]`; `songSVG` pressupõe compasso 4/4 e só desenha notas de 1 tempo (semínima) e 2 tempos (mínima).
 
