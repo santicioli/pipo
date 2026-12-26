@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pipo e o Natan</title>
+<title>Pipo e o NATAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Music&display=swap" rel="stylesheet">
@@ -120,6 +120,8 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .note{transition:opacity .25s}
 .note .head{fill:var(--c);stroke:var(--edge);stroke-width:2.5;transition:fill .3s}
 .note .head.hollow{fill:none;stroke:var(--c);stroke-width:5}
+.note .rim{fill:none;stroke:var(--edge);stroke-width:8.5}
+.note.plain .rim{display:none}
 .note .stem{stroke:var(--line);stroke-width:4;stroke-linecap:round}
 .note .shine{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.6}
 .note.plain .gloss{display:none}
@@ -237,14 +239,14 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
       <div id="heroStaff"></div>
       <div class="pipo" id="heroPipo"></div>
     </div>
-    <h1>Pipo e o Natan</h1>
+    <h1>Pipo e o NATAN</h1>
     <p class="sub">Aprender a ler partitura brincando, um passinho de cada vez.</p>
     <button class="btn sunny go" id="goBtn">Vamos brincar!</button>
   </section>
 
   <section id="map" class="screen" aria-label="Mapa das fases">
     <header class="map-top">
-      <div class="brand"><div class="pipo" id="brandPipo"></div><h1>Pipo e o Natan</h1></div>
+      <div class="brand"><div class="pipo" id="brandPipo"></div><h1>Pipo e o NATAN</h1></div>
       <div class="top-actions">
         <div class="tally" aria-label="Total de estrelas"><b>★</b><span id="totalStars">0</span></div>
         <button class="btn pill" id="parentsBtn">Para os pais</button>
@@ -297,7 +299,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 
   <dialog id="parents" aria-label="Para os pais">
     <h2>Para os pais</h2>
-    <p>O jogo segue uma trilha: primeiro a criança aprende a ouvir (sons agudos e graves, notas que sobem e descem), depois conhece a pauta, as linhas e os espaços, e só então aprende o Natan, em pequenos grupos. As cores ajudam no começo. Depois de cada grupo vem uma fase com as mesmas notas sem cor e, na fase 14, todas aparecem sem cor, para que a leitura passe a ser pela posição na pauta. No fim, ela toca músicas de verdade lendo a partitura: primeiro em partes curtas, depois a música inteira com cores e, por último, sem cor.</p>
+    <p>O jogo segue uma trilha: primeiro a criança aprende a ouvir (sons agudos e graves, notas que sobem e descem), depois conhece a pauta, as linhas e os espaços, e só então aprende o Natan, em pequenos grupos. As cores ajudam no começo, e depois cada grupo aparece sem cor, para que a leitura passe a ser pela posição na pauta. Sempre que aprende notas novas, a criança ganha músicas para tocar com elas, primeiro em partes pequenas e depois inteiras, com e sem cores.</p>
     <p>Sessões curtas funcionam melhor: de 5 a 10 minutos, uma ou duas fases por dia. Parar enquanto ainda está divertido faz a criança querer voltar. Repetir uma fase já vencida é ótimo para fixar.</p>
     <p>Jogue junto. Cante o nome das notas, bata palmas no ritmo e comemore cada acerto. Quando ela errar duas vezes, o Pipo mostra uma dica balançando a resposta certa.</p>
     <p>A voz do Pipo usa a leitura em voz alta do navegador. Se ela estiver muda ou estranha, desligue e leia as falas do balão para a criança. O botão da orelha repete a instrução.</p>
@@ -348,6 +350,258 @@ const NUM=['Um!','Dois!','Três!','Quatro!','Cinco!'];
 // cada música é dividida em partes curtas (2 compassos), aprendidas uma de cada vez;
 // order monta a música inteira repetindo as partes
 const MELODIES={
+  // cantigas brasileiras: notas conferidas em sites de flauta e teclado; ritmo simplificado, guiado pela letra
+  doremifa:{
+    parts:[
+      [['C4',1],['D4',1],['E4',1],['F4',1],['F4',2],['F4',2]],
+      [['C4',1],['D4',1],['C4',1],['D4',1],['D4',2],['D4',2]],
+      [['C4',1],['G4',1],['F4',1],['E4',1],['E4',2],['E4',2]]
+    ],
+    order:[1,2,3,1]
+  },
+  cai:{
+    parts:[
+      [['G4',2],['G4',1],['F4',1],['E4',2],['E4',2]],
+      [['G4',2],['G4',1],['F4',1],['E4',2],['G4',2]],
+      [['A4',1],['G4',1],['F4',1],['E4',1],['D4',2],['D4',2]],
+      [['D4',1],['E4',1],['F4',2],['D4',1],['E4',1],['F4',2]],
+      [['D4',1],['E4',1],['F4',2],['G4',2],['A4',2]],
+      [['G4',1],['F4',1],['E4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,3,4,5,6]
+  },
+  marcha:{
+    parts:[
+      [['G4',2],['G4',1],['E4',1],['C4',2],['C4',1],['E4',1]],
+      [['G4',1],['G4',1],['G4',1],['E4',1],['D4',2],['E4',2]],
+      [['F4',1],['F4',1],['F4',1],['D4',1],['G4',2],['G4',1],['A4',1]],
+      [['G4',1],['F4',1],['E4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,3,4]
+  },
+  peixe:{
+    parts:[
+      [['E4',1],['G4',1],['G4',1],['F4',1],['F4',1],['A4',1],['A4',1],['G4',1]],
+      [['E4',1],['G4',1],['G4',1],['F4',1],['D4',1],['F4',1],['F4',1],['E4',1]],
+      [['C5',1],['C5',1],['A4',1],['B4',1],['C5',1],['B4',1],['A4',1],['G4',1]],
+      [['E4',1],['G4',1],['G4',1],['F4',1],['D4',1],['E4',1],['C4',2]]
+    ],
+    order:[1,2,1,2,3,3,1,2,1,4]
+  },
+  gato:{
+    parts:[
+      [['G4',2],['F4',2],['E4',1],['D4',1],['E4',1],['F4',1]],
+      [['G4',2],['G4',2],['G4',2],['A4',1],['G4',1]],
+      [['F4',2],['F4',2],['F4',2],['G4',1],['F4',1]],
+      [['E4',2],['E4',2],['E4',2],['C4',1],['C4',1]],
+      [['A4',2],['A4',2],['A4',2],['B4',1],['A4',1]],
+      [['G4',2],['G4',2],['G4',2],['E4',1],['F4',1]],
+      [['G4',2],['E4',1],['F4',1],['G4',1],['F4',1],['E4',1],['D4',1]],
+      [['C4',2],['C4',2],['G4',2],['C5',2]]
+    ],
+    order:[1,2,3,4,5,6,7,8]
+  },
+  pirulito:{
+    parts:[
+      [['E4',2],['F4',2],['G4',2],['G4',1],['G4',1]],
+      [['F4',2],['E4',2],['A4',2],['A4',2]],
+      [['D4',2],['E4',2],['F4',2],['F4',1],['F4',1]],
+      [['E4',2],['D4',2],['G4',2],['E4',2]],
+      [['G4',2],['G4',1],['G4',1],['F4',2],['E4',2]],
+      [['A4',2],['C5',2],['B4',2],['A4',2]],
+      [['G4',1],['F4',1],['E4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,3,4,5,6,7]
+  },
+  jo:{
+    parts:[
+      [['G4',2],['G4',2],['C5',2],['B4',1],['A4',1]],
+      [['G4',2],['A4',2],['G4',1],['A4',1],['G4',1],['F4',1]],
+      [['E4',2],['E4',2],['G4',2],['E4',2]],
+      [['G4',2],['E4',2],['G4',1],['E4',1],['G4',1],['C4',1]],
+      [['E4',2],['E4',1],['D4',1],['C4',2],['G4',2]],
+      [['A4',1],['G4',1],['E4',1],['G4',1],['A4',1],['G4',1],['E4',1],['G4',1]],
+      [['A4',1],['G4',1],['A4',1],['B4',1],['C5',2],['C5',2]]
+    ],
+    order:[1,2,3,4,5,6,7]
+  },
+  // hino 473, inteiro, com o ritmo simplificado
+  h473:{
+    parts:[
+      [['C4',1],['C4',1],['E4',1],['G4',1],['G4',1],['F4',1],['C5',1],['A4',1]],
+      [['G4',1],['A4',1],['G4',1],['E4',1],['D4',2],['E4',1],['D4',1]],
+      [['G4',1],['E4',1],['D4',2],['C4',2],['E4',1],['F4',1]],
+      [['G4',2],['E4',1],['F4',1],['G4',2],['E4',1],['F4',1]],
+      [['G4',1],['C5',1],['G4',1],['E4',1],['D4',2],['E4',1],['D4',1]],
+      [['G4',1],['E4',1],['D4',2],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,3,4,5,1,6]
+  },
+  // hino 456, inteiro; 3/4 vira 4/4 (colcheias viram semínimas)
+  h456:{
+    parts:[
+      [['E4',1],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['A4',1],['A4',1]],
+      [['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],['C4',1],['D4',1]],
+      [['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],['C5',1],['B4',1]],
+      [['A4',1],['A4',1],['C5',1],['A4',1],['G4',1],['G4',1],['A4',1],['G4',1]],
+      [['C4',1],['C4',1],['D4',1],['D4',1],['E4',1],['G4',1],['C5',1],['B4',1]],
+      [['A4',1],['A4',1],['C5',1],['A4',1],['G4',1],['G4',1],['A4',1],['A4',1]],
+      [['G4',1],['C4',1],['D4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,3,4,5,6,7]
+  },
+  // hino 461, trechos que cabem até o Dó fininho
+  h461:{
+    parts:[
+      [['G4',1],['G4',1],['A4',1],['G4',1],['C5',2],['E4',1],['F4',1]],
+      [['G4',1],['A4',1],['G4',1],['E4',1],['D4',2],['E4',1],['F4',1]],
+      [['G4',2],['A4',1],['B4',1],['C5',2],['G4',1],['G4',1]],
+      [['A4',1],['C5',1],['B4',1],['A4',1],['G4',2],['G4',2]]
+    ],
+    order:[1,2,3,4]
+  },
+  // hino 464, inteiro; 3/4 vira 4/4, com o ritmo simplificado
+  h464:{
+    parts:[
+      [['C4',1],['C4',1],['E4',1],['G4',1],['D4',1],['D4',1],['E4',1],['G4',1]],
+      [['A4',1],['G4',1],['E4',1],['D4',1],['C4',2],['E4',1],['D4',1]],
+      [['A4',1],['G4',1],['E4',1],['D4',1],['C4',2],['A4',1],['B4',1]],
+      [['C5',1],['B4',1],['A4',1],['G4',1],['A4',1],['G4',1],['E4',1],['G4',1]],
+      [['C5',1],['B4',1],['A4',1],['G4',1],['C5',2],['E4',1],['D4',1]],
+      [['A4',1],['G4',1],['E4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,3,4,5,1,6]
+  },
+  // Hot Cross Buns
+  pao:{
+    parts:[
+      [['E4',1],['D4',1],['C4',2],['E4',1],['D4',1],['C4',2]],
+      [['C4',1],['C4',1],['C4',1],['C4',1],['D4',1],['D4',1],['D4',1],['D4',1]]
+    ],
+    order:[1,2,1]
+  },
+  // canção francesa, primeira parte
+  luar:{
+    parts:[
+      [['C4',1],['C4',1],['C4',1],['D4',1],['E4',2],['D4',2]],
+      [['C4',1],['E4',1],['D4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,2]
+  },
+  mary:{
+    parts:[
+      [['E4',1],['D4',1],['C4',1],['D4',1],['E4',1],['E4',1],['E4',2]],
+      [['D4',1],['D4',1],['D4',2],['E4',1],['G4',1],['G4',2]],
+      [['E4',1],['D4',1],['C4',1],['D4',1],['E4',1],['E4',1],['E4',1],['E4',1]],
+      [['D4',1],['D4',1],['E4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,3,4]
+  },
+  // Hänschen klein
+  barquinho:{
+    parts:[
+      [['G4',1],['E4',1],['E4',2],['F4',1],['D4',1],['D4',2]],
+      [['C4',1],['D4',1],['E4',1],['F4',1],['G4',1],['G4',1],['G4',2]],
+      [['C4',1],['E4',1],['G4',1],['G4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,3]
+  },
+  // refrão de Jingle Bells
+  sino:{
+    parts:[
+      [['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2]],
+      [['E4',1],['G4',1],['C4',1],['D4',1],['E4',2],['E4',2]],
+      [['F4',1],['F4',1],['F4',1],['F4',1],['F4',1],['E4',1],['E4',2]],
+      [['E4',1],['D4',1],['D4',1],['E4',1],['D4',2],['G4',2]],
+      [['G4',1],['G4',1],['F4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,3,4,1,2,3,5]
+  },
+  // Frère Jacques; o Sol grave virou o Sol
+  lanche:{
+    parts:[
+      [['C4',1],['D4',1],['E4',1],['C4',1],['C4',1],['D4',1],['E4',1],['C4',1]],
+      [['E4',1],['F4',1],['G4',2],['E4',1],['F4',1],['G4',2]],
+      [['G4',1],['A4',1],['G4',1],['F4',1],['E4',2],['C4',2]],
+      [['C4',1],['G4',1],['C4',2],['C4',1],['G4',1],['C4',2]]
+    ],
+    order:[1,2,3,3,4]
+  },
+  // London Bridge
+  ponte:{
+    parts:[
+      [['G4',1],['A4',1],['G4',1],['F4',1],['E4',1],['F4',1],['G4',2]],
+      [['D4',1],['E4',1],['F4',2],['E4',1],['F4',1],['G4',2]],
+      [['D4',2],['G4',2],['E4',2],['C4',2]]
+    ],
+    order:[1,2,1,3]
+  },
+  // hino 468, inteiro; valores dobrados (2/4 vira 4/4)
+  h468:{
+    parts:[
+      [['G4',1],['G4',1],['A4',1],['G4',1],['G4',2],['F4',2]],
+      [['D4',1],['E4',1],['F4',1],['G4',1],['E4',2],['E4',2]],
+      [['G4',1],['G4',1],['A4',1],['G4',1],['G4',2],['D4',2]],
+      [['E4',1],['F4',1],['E4',1],['D4',1],['C4',2],['C4',2]],
+      [['A4',1],['A4',1],['F4',1],['D4',1],['E4',2],['G4',2]],
+      [['A4',1],['A4',1],['F4',1],['D4',1],['G4',2],['G4',2]],
+      [['A4',1],['A4',1],['F4',1],['D4',1],['E4',2],['C4',2]]
+    ],
+    order:[1,2,3,4,5,6,7,4]
+  },
+  // Joy to the World, começo
+  natal:{
+    parts:[
+      [['C5',1],['B4',1],['A4',1],['G4',1],['F4',2],['E4',1],['D4',1]],
+      [['C4',2],['G4',2],['A4',2],['A4',2]],
+      [['B4',2],['B4',2],['C5',2],['C5',2]]
+    ],
+    order:[1,2,3]
+  },
+  // hino 458, estrofe; valores dobrados (2/4 vira 4/4)
+  h458:{
+    parts:[
+      [['G4',1],['E4',1],['E4',1],['D4',1],['E4',1],['G4',1],['G4',2]],
+      [['A4',1],['A4',1],['C5',1],['A4',1],['A4',1],['G4',1],['G4',2]],
+      [['A4',1],['A4',1],['G4',1],['C4',1],['E4',1],['D4',1],['C4',2]]
+    ],
+    order:[1,2,1,3]
+  },
+  // hino 447, inteiro
+  h447:{
+    parts:[
+      [['E4',1],['G4',1],['G4',1],['E4',1],['F4',1],['A4',1],['G4',2]],
+      [['C4',1],['C4',1],['D4',1],['E4',1],['D4',2],['D4',1],['C4',1]],
+      [['C4',1],['C4',1],['E4',1],['D4',1],['C4',2],['C4',2]],
+      [['E4',1],['G4',1],['C5',1],['A4',1],['C5',2],['C5',1],['A4',1]],
+      [['G4',1],['A4',1],['G4',1],['E4',1],['G4',2],['G4',1],['F4',1]],
+      [['E4',1],['G4',1],['C5',1],['G4',1],['A4',1],['A4',1],['G4',1],['C4',1]],
+      [['E4',1],['E4',1],['D4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,3,4,5,6,7]
+  },
+  // hino 441, inteiro
+  h441:{
+    parts:[
+      [['E4',1],['D4',1],['E4',1],['F4',1],['G4',2],['G4',1],['G4',1]],
+      [['F4',1],['E4',1],['F4',1],['G4',1],['E4',2],['E4',1],['C4',1]],
+      [['C4',1],['A4',1],['A4',1],['A4',1],['A4',2],['A4',1],['A4',1]],
+      [['A4',1],['C5',1],['B4',1],['A4',1],['G4',2],['G4',1],['G4',1]],
+      [['C5',1],['E4',1],['E4',1],['E4',1],['G4',2],['G4',1],['G4',1]],
+      [['F4',1],['E4',1],['F4',1],['D4',1],['C4',2],['C4',2]]
+    ],
+    order:[1,2,1,2,3,4,5,6]
+  },
+  // hino 472, primeiro verso; valores dobrados
+  h472:{
+    parts:[
+      [['G4',1],['A4',1],['G4',1],['E4',1],['C4',2],['C5',2]],
+      [['A4',1],['A4',1],['C5',1],['A4',1],['G4',2],['G4',2]],
+      [['G4',1],['A4',1],['G4',1],['E4',1],['C4',2],['E4',2]],
+      [['D4',1],['C4',1],['D4',1],['E4',1],['D4',2],['D4',2]]
+    ],
+    order:[1,2,3,4]
+  },
   brilha:{
     parts:[
       [['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2]],
@@ -388,17 +642,41 @@ const LEVELS=[
   {id:'linha',title:'Na linha ou no espaço?',icon:'🐣',type:'linespace',rounds:6},
   {id:'doremi',title:'Dó, Ré, Mi',icon:'🎈',type:'notes',pool:['C4','D4','E4'],fresh:['C4','D4','E4'],rounds:10},
   {id:'doremi-semcor',title:'Dó, Ré, Mi sem cor',icon:'🐼',type:'notes',pool:['C4','D4','E4'],only:['C4','D4','E4'],who:'O Dó, o Ré e o Mi',plain:true,rounds:10},
+  {id:'ritmo',title:'Rapidinha ou comprida?',icon:'🐢',type:'rhythm',rounds:6},
+  ...songLevels('pao','Pão quentinho','🍞','🎼'),
+  ...songLevels('luar','Au clair de la lune','🌕','🎼'),
   {id:'fasol',title:'Chegaram Fá e Sol',icon:'☀️',type:'notes',pool:['C4','D4','E4','F4','G4'],fresh:['F4','G4'],only:['F4','G4'],rounds:10},
   {id:'fasol-semcor',title:'Fá e Sol sem cor',icon:'🐧',type:'notes',pool:['C4','D4','E4','F4','G4'],only:['F4','G4'],who:'O Fá e o Sol',plain:true,rounds:10},
   {id:'dosol',title:'Dó, Ré, Mi, Fá e Sol',icon:'🌻',type:'notes',pool:['C4','D4','E4','F4','G4'],rounds:10},
   {id:'dosol-semcor',title:'Dó, Ré, Mi, Fá e Sol sem cor',icon:'⚽',type:'notes',pool:['C4','D4','E4','F4','G4'],who:'O Dó, o Ré, o Mi, o Fá e o Sol',plain:true,rounds:10},
+  ...songLevels('doremifa','Dó, ré, mi, fá','🎹','🎼'),
+  ...songLevels('mary','Mary tinha um carneirinho','🐑','🎼'),
+  ...songLevels('barquinho','O barquinho','⛵','🎼'),
+  ...songLevels('sino','Bate o sino','🔔','🎼'),
+  ...songLevels('ode','Ode à Alegria','🎻','🎼'),
   {id:'lasi',title:'Lá, Si e Dó fininho',icon:'🌈',type:'notes',pool:ORDER,fresh:['A4','B4','C5'],only:['A4','B4','C5'],rounds:10},
   {id:'lasi-semcor',title:'Lá, Si e Dó fininho sem cor',icon:'🦓',type:'notes',pool:ORDER,only:['A4','B4','C5'],who:'O Lá, o Si e o Dó fininho',plain:true,rounds:10},
+  ...songLevels('cai','Cai, cai, balão','🏮','🎼'),
+  ...songLevels('marcha','Marcha soldado','🥁','🎼'),
+  ...songLevels('brilha','Brilha, brilha, estrelinha','⭐','🌙'),
+  ...songLevels('lanche','Meu lanchinho','🥪','🎼'),
+  ...songLevels('ponte','A ponte de Londres','🌉','🎼'),
+  ...songLevels('h468','Toda a criança','🧒','🎼'),
   {id:'todas',title:'Todas as notas',icon:'🎪',type:'notes',pool:ORDER,rounds:10},
   {id:'semcor',title:'Todas as notas sem cor',icon:'🎩',type:'notes',pool:ORDER,who:'Todas as notas',plain:true,rounds:10},
-  {id:'ritmo',title:'Rapidinha ou comprida?',icon:'🐢',type:'rhythm',rounds:6},
-  ...songLevels('brilha','Brilha, brilha, estrelinha','⭐','🌙'),
-  ...songLevels('ode','Ode à Alegria','🎻','🎼')
+  ...songLevels('peixe','Peixe vivo','🐟','🎼'),
+  ...songLevels('gato','Atirei o pau no gato','🐱','🎼'),
+  ...songLevels('pirulito','Pirulito que bate, bate','🍭','🎼'),
+  ...songLevels('jo','Escravos de Jó','👏','🎼'),
+  ...songLevels('natal','Cantai que o Salvador chegou','🎄','🎼'),
+  ...songLevels('h458','Cristo me ama','💛','🎼'),
+  ...songLevels('h447','Brilha mais e mais','🌅','🎼'),
+  ...songLevels('h441','Eu sou um cordeirinho','🐏','🎼'),
+  ...songLevels('h472','Glorificarei','🙌','🎼'),
+  ...songLevels('h473','Forasteiro sou no mundo','🧳','🎼'),
+  ...songLevels('h456','Somos joias preciosas','💎','🎼'),
+  ...songLevels('h461','Abrigado em Jesus','🏡','🎼'),
+  ...songLevels('h464','Reunidos nós estamos','🤝','🎼')
 ];
 
 const XS=[50,78,60,26,16,40,72,84,56,26,46,74,60,30,18,44,70,84,56];
@@ -483,6 +761,8 @@ function noteSVG(n,x){
   for(let s=10;s<=step;s+=2)g+=`<line class="sl" x1="${x-25}" x2="${x+25}" y1="${yOf(s)}" y2="${yOf(s)}"/>`;
   const sx=up?x+14:x-14,y1=up?y-3:y+3,y2=up?y-66:y+66;
   g+=`<line class="stem" x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}"/>`;
+  // contorno das notas vazadas: sem ele, o Dó fininho (branco) some no fundo claro
+  if(hollow)g+=`<ellipse class="rim" cx="${x}" cy="${y}" rx="15.5" ry="11" transform="rotate(-22 ${x} ${y})"/>`;
   g+=`<ellipse class="head${hollow?' hollow':''}" cx="${x}" cy="${y}" rx="15.5" ry="11" transform="rotate(-22 ${x} ${y})"/>`;
   if(!hollow){
     const id=glossId();

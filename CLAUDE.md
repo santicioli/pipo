@@ -40,6 +40,7 @@ Uma nova fase `notes` só precisa de uma entrada em `LEVELS`, e uma música nova
 
 ## O que precisa ficar sincronizado
 
-- O texto do diálogo dos pais diz que todas as notas aparecem sem cor "na fase 14" (a fase `semcor`); atualize-o se as fases forem reordenadas ou se alguma for inserida antes dela.
+- Cada música precisa ficar em `LEVELS` depois das lições que ensinam todas as suas notas, e depois da fase `ritmo` (as músicas usam mínimas).
+- Cada parte de uma música tem exatamente 8 tempos (2 compassos de 4/4). As partituras dos hinos ficam em `hinos/`, que não vai para o repositório.
 - `XS` guarda a posição horizontal de cada fase no mapa e recomeça do início se houver mais fases do que valores.
 - As variáveis do tema escuro são declaradas duas vezes no CSS: na media query `prefers-color-scheme` e em `[data-theme="dark"]`.
