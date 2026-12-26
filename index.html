@@ -704,7 +704,16 @@ function later(fn,ms){const e=epoch;return setTimeout(()=>{if(e===epoch)fn();},m
 
 /* ---------- som ---------- */
 let AC=null;
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();}catch(e){}return AC;}
+// iPhone: toca mesmo com a chave de silencioso ligada (iOS 16.4 em diante)
+try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+// o Safari só libera som e voz dentro de um toque: um som vazio e uma fala vazia destravam os dois
+let audioOk=false;
+['touchend','click'].forEach(t=>document.addEventListener(t,()=>{
+  const c=ac();if(audioOk)return;audioOk=true;
+  try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);}catch(e){}
+  try{speechSynthesis.speak(new SpeechSynthesisUtterance(''));}catch(e){}
+},true));
 // saída única: aumenta o volume de tudo (celular toca baixo) e o limitador impede a distorção
 let master=null;
 function output(c){
