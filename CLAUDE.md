@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar com o código deste repositório.
+
+## Idioma
+
+Comunique-se com o usuário em português do Brasil. Textos da interface, falas do Pipo, comentários no código e documentação também são em português do Brasil.
+
+## Projeto
+
+"Pipo e as Notas" é um jogo de navegador que ensina crianças pequenas a ler partitura. O app inteiro está em `index.html`: CSS, marcação e uma única IIFE em JavaScript puro, sem dependências além do Google Fonts (Baloo 2, e Noto Music para o desenho da clave de sol).
+
+Não há ferramentas de build, lint ou testes. Para rodar, abra `index.html` no navegador (`start index.html`). As mudanças são verificadas jogando; para ir direto a qualquer fase, use "Para os pais" → "Liberar todas as fases".
+
+Os jogadores podem ainda não saber ler, por isso as instruções são faladas além de escritas.
+
+## Arquitetura
+
+**Telas.** `#start`, `#map`, `#game` e `#free` são seções `.screen` irmãs; `show(id)` alterna entre elas e cancela temporizadores e falas pendentes. A tela de vitória e o diálogo dos pais ficam por cima.
+
+**Fases são dados mais dois handlers por tipo.** `LEVELS` define a trilha, em ordem. O `type` de cada entrada precisa ter uma chave correspondente em ambos:
+- `INTROS[type](L)`: retorna os passos do tutorial `{text, stage, sound}`, executados por `runIntro`.
+- `ROUNDS[type](L)`: desenha uma rodada em `#stage` (pergunta) e `#answers` (resposta).
+
+Uma nova fase `notes` ou `song` só precisa de uma entrada em `LEVELS`; uma mecânica nova precisa dos dois handlers. Uma fase é liberada quando a anterior tem pelo menos uma estrela.
+
+**Ciclo da rodada.** `startLevel` → `runIntro` → `nextRound` → `ROUNDS[type]` → `right()` / `wrong()` → … → `finish()`. O estado da fase atual fica na variável `G`, compartilhada por toda a IIFE. `right()` ativa `G.busy` (os handlers de entrada precisam verificá-lo) e avança a rodada; `wrong()` conta os erros e faz a resposta certa balançar após dois erros na rodada (`G.rErr`). As estrelas vêm dos erros divididos pelo número de rodadas (ou pelo tamanho da melodia, nas músicas). `ask(pergunta, som)` fala a pergunta, depois toca o som, e registra `G.repeat` para o botão 👂. Fases de música são uma única rodada que controla a própria barra de progresso e chama `finish()` diretamente.
+
+**Cancelamento de temporizadores (`epoch`).** `tick()` incrementa `epoch`, o que invalida todos os callbacks pendentes de `later()` e `sayThen()`. Use `later()` em vez de `setTimeout` para tudo que estiver ligado à tela ou rodada atual; caso contrário, o callback pode disparar depois que o jogador já saiu dali.
+
+**Áudio e voz.** Os sons são sintetizados com Web Audio (`tone`); não há arquivos de áudio. Chame `ac()` nos handlers de gestos do usuário para que o AudioContext possa iniciar. A fala usa `speechSynthesis` com uma voz em português; `sayThen` tem um tempo limite de segurança, então o jogo continua mesmo com a voz desligada ou indisponível.
+
+**Desenho da pauta.** Tudo é SVG em strings, montado por `staff()` / `noteSVG()`. A posição vertical é o `step`: 0 é a linha de baixo (E4), +1 por linha ou espaço; portanto, valores pares são linhas e ímpares são espaços. `NOTES` associa os ids das notas (apenas C4–C5) a step, frequência, cor e nome falado. Melodias são pares `[idDaNota, tempos]`; `songSVG` pressupõe compasso 4/4 e só desenha notas de 1 tempo (semínima) e 2 tempos (mínima).
+
+**Persistência.** A chave `pipo-notas-v1` do `localStorage` guarda `{stars, voice, unlockAll}`. As estrelas são indexadas pelo `id` da fase, então renomear um `id` apaga o progresso dos jogadores nela.
+
+## O que precisa ficar sincronizado
+
+- O texto do diálogo dos pais diz que as cores somem "na fase 8" (a fase `semcor`); atualize-o se as fases forem reordenadas ou se alguma for inserida antes dela.
+- `XS` guarda a posição horizontal de cada fase no mapa e recomeça do início se houver mais fases do que valores.
+- As variáveis do tema escuro são declaradas duas vezes no CSS: na media query `prefers-color-scheme` e em `[data-theme="dark"]`.
