@@ -99,8 +99,8 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .answers{display:flex;justify-content:center;align-items:center;gap:clamp(12px,3vw,32px);padding:6px 0 10px;flex-wrap:wrap;min-height:120px}
 .bigemoji{font-size:clamp(90px,22vw,170px);line-height:1}
 .listen{width:clamp(110px,22vw,160px);height:clamp(110px,22vw,160px);border-radius:50%;padding:0;font-size:clamp(50px,10vw,76px);display:grid;place-items:center}
-.choice{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:clamp(130px,30vw,220px);padding:12px 18px 8px;border-radius:30px}
-.ch-art{font-size:clamp(56px,11vw,92px);line-height:1;display:flex;align-items:center;gap:6px}
+.choice{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:clamp(130px,30vw,220px);padding:clamp(14px,2.4vw,24px) 18px 10px;border-radius:30px}
+.ch-art{font-size:clamp(56px,11vw,92px);line-height:1.2;display:flex;align-items:center;gap:6px}
 .ch-art svg{height:clamp(60px,12vw,92px);width:auto}
 .ch-lb{font-size:clamp(20px,3.6vw,28px)}
 .choice.yes{background:var(--yes)}
@@ -221,7 +221,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
   .guide{min-height:0;margin-top:4px}.guide .pipo{width:50px}
   .bubble{font-size:17px;padding:4px 12px}
   .bells{height:104px}.answers{min-height:0;padding-bottom:4px}
-  .ch-art{font-size:46px}.ch-art svg{height:52px}.choice{padding:6px 14px 4px}
+  .ch-art{font-size:46px}.ch-art svg{height:52px}.choice{padding:12px 14px 6px}
   .icon{width:46px;height:46px;font-size:22px}
   .listen{width:90px;height:90px;font-size:44px}
   .hero{margin-top:10px}
@@ -718,9 +718,9 @@ function tone(f,dur=.7,when=0,vol=.32,type='triangle'){
   o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
 }
 // sino de mesa: [múltiplo da frequência, volume, segundos até quase sumir]
-// soa de duas a três oitavas acima da nota escrita (múltiplos 4 e 8), como um sininho pequeno;
-// o par 8 e 8.01 faz o metal "tremular"; os dois últimos são a batida do martelinho
-const PARTIALS=[[2,.12,.3],[4,.95,.3],[8,.4,.27],[8.01,.13,.27],[10.8,.14,.09],[17.8,.05,.03]];
+// soa de uma a duas oitavas acima da nota escrita (múltiplos 2 e 4), como um sininho de mesa;
+// o par 4 e 4.008 faz o metal "tremular"; os dois últimos são a batida do martelinho
+const PARTIALS=[[1,.12,.3],[2,.95,.3],[4,.4,.27],[4.008,.13,.27],[5.4,.14,.09],[8.9,.05,.03]];
 let bellOut=null;
 // dur é quando o sino é abafado; o limitador evita distorção com vários sinos soando juntos
 function ring(f,dur=.3,when=0,vol=.32){
