@@ -200,6 +200,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 .row .btn{font-size:16px;padding:8px 14px;border-radius:16px}
 
 .pipo svg{display:block;width:100%;height:auto}
+.pipo .haste{fill:var(--ink)}
 .pipo.jump{animation:jump .6s ease-out}
 
 @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
@@ -352,7 +353,7 @@ const DESC={
   C5:'Este é o Dó fininho! Ele mora no terceiro espaço. É o irmão agudo do primeiro Dó.'
 };
 const PRAISE=['Muito bem!','Isso aí!','Uhuu, acertou!','Que orelha boa!','Parabéns!','Você é demais!'];
-const TRY=['Quase! Tenta de novo.','Hmm, não foi essa. Tenta outra vez!','Opa! Vamos tentar de novo?'];
+const TRY=['Quase! Tenta de novo.','Hum, não foi essa. Tenta outra vez!','Opa! Vamos tentar de novo?'];
 const NUM=['Um!','Dois!','Três!','Quatro!','Cinco!'];
 
 // cada música é dividida em partes curtas (2 compassos), aprendidas uma de cada vez;
@@ -704,10 +705,23 @@ function later(fn,ms){const e=epoch;return setTimeout(()=>{if(e===epoch)fn();},m
 /* ---------- som ---------- */
 let AC=null;
 function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC;}
+// saída única: aumenta o volume de tudo (celular toca baixo) e o limitador impede a distorção
+let master=null;
+function output(c){
+  if(!master||master.context!==c){
+    master=c.createGain();master.gain.value=3;
+    const lim=c.createDynamicsCompressor();
+    lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.15;
+    // o limitador aumenta o volume sozinho; este ganho compensa
+    const out=c.createGain();out.gain.value=.9;
+    master.connect(lim);lim.connect(out);out.connect(c.destination);
+  }
+  return master;
+}
 function tone(f,dur=.7,when=0,vol=.32,type='triangle'){
   const c=ac();if(!c)return;
   const t=c.currentTime+when+.01;
-  const g=c.createGain();g.connect(c.destination);
+  const g=c.createGain();g.connect(output(c));
   g.gain.setValueAtTime(.0001,t);
   g.gain.exponentialRampToValueAtTime(vol,t+.015);
   if(dur>.9)g.gain.exponentialRampToValueAtTime(vol*.55,t+dur*.75);
@@ -721,18 +735,11 @@ function tone(f,dur=.7,when=0,vol=.32,type='triangle'){
 // soa de uma a duas oitavas acima da nota escrita (múltiplos 2 e 4), como um sininho de mesa;
 // o par 4 e 4.008 faz o metal "tremular"; os dois últimos são a batida do martelinho
 const PARTIALS=[[1,.12,.3],[2,.95,.3],[4,.4,.27],[4.008,.13,.27],[5.4,.14,.09],[8.9,.05,.03]];
-let bellOut=null;
-// dur é quando o sino é abafado; o limitador evita distorção com vários sinos soando juntos
+// dur é quando o sino é abafado
 function ring(f,dur=.3,when=0,vol=.32){
   const c=ac();if(!c)return;
-  if(!bellOut||bellOut.context!==c){
-    bellOut=c.createDynamicsCompressor();
-    bellOut.threshold.value=-9;bellOut.ratio.value=12;bellOut.attack.value=.002;bellOut.release.value=.15;
-    // o limitador aumenta o volume sozinho; este ganho compensa
-    const out=c.createGain();out.gain.value=.52;bellOut.connect(out);out.connect(c.destination);
-  }
   const t=c.currentTime+when+.01,end=t+dur+.3,slow=dur>.5?2:1; // a mínima (0,6 s) some mais devagar que a semínima (0,3 s)
-  const damp=c.createGain();damp.connect(bellOut);
+  const damp=c.createGain();damp.connect(output(c));
   damp.gain.setValueAtTime(1,t);damp.gain.setTargetAtTime(0,t+dur*.9,.05);
   PARTIALS.forEach(([m,v,d])=>{
     const o=c.createOscillator(),g=c.createGain();
@@ -745,18 +752,27 @@ function ring(f,dur=.3,when=0,vol=.32){
 }
 const chime=()=>[1046.5,1318.5,1568].forEach((f,i)=>tone(f,.45,i*.09,.16,'sine'));
 const oops=()=>{tone(247,.22,0,.18,'sine');tone(196,.3,.13,.18,'sine');};
-function motif(base,high){const v=high?.2:.5,ty=high?'sine':'triangle';tone(base,.4,0,v,ty);tone(base*1.26,.4,.38,v,ty);tone(base,.7,.76,v,ty);}
+function motif(base,high){
+  // alto-falante de celular quase não toca o grave: os harmônicos fazem o urso ser ouvido sem deixar de soar grosso
+  const parts=high?[[1,.2,'sine']]:[[1,.36,'triangle'],[2,.24,'sine'],[3,.18,'sine'],[4,.1,'sine']];
+  [[1,.4,0],[1.26,.4,.38],[1,.7,.76]].forEach(([n,dur,at])=>parts.forEach(([h,v,ty])=>tone(base*n*h,dur,at,v,ty)));
+}
 
 /* ---------- voz ---------- */
 let VOICE=null;
 const HAS_TTS='speechSynthesis' in window;
-function pickVoice(){if(!HAS_TTS)return;try{const vs=speechSynthesis.getVoices();VOICE=vs.find(v=>/pt[-_]BR/i.test(v.lang))||vs.find(v=>/^pt/i.test(v.lang))||null;}catch(e){}}
+// voz de homem: os nomes abaixo são masculinos; o Android não diz o gênero, então ali a voz fica mais grave pelo tom
+const isMale=v=>/daniel|ant[oô]nio|felipe|ricardo|duarte|\bmale|masculin/i.test(v.name);
+function pickVoice(){if(!HAS_TTS)return;try{
+  const vs=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)),br=vs.filter(v=>/pt[-_]BR/i.test(v.lang));
+  VOICE=br.find(v=>isMale(v)&&v.localService)||br.find(isMale)||br[0]||vs.find(isMale)||vs[0]||null;
+}catch(e){}}
 if(HAS_TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 function hush(){if(HAS_TTS)try{speechSynthesis.cancel();}catch(e){}}
 function say(text,onend){
   if(!save.voice||!HAS_TTS)return false;
   const u=new SpeechSynthesisUtterance(text.replace(/[▶★]/g,''));
-  u.lang='pt-BR';if(VOICE)u.voice=VOICE;u.rate=.92;u.pitch=1.2;
+  u.lang='pt-BR';if(VOICE)u.voice=VOICE;u.rate=.92;u.pitch=VOICE&&isMale(VOICE)?1.2:.7;
   if(onend){u.onend=onend;u.onerror=onend;}
   window.__pipoU=u;
   const ss=speechSynthesis;
@@ -771,7 +787,7 @@ function sayThen(text,fn){
 }
 
 /* ---------- Pipo ---------- */
-const PIPO=`<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M84 14C112 30 116 56 100 78C104 58 98 44 84 40Z" fill="#1F2D4D"/><rect x="78" y="10" width="9" height="92" rx="4.5" fill="#1F2D4D"/><ellipse cx="54" cy="102" rx="38" ry="29" transform="rotate(-18 54 102)" fill="#FF5D8F" stroke="#1F2D4D" stroke-width="5"/><circle cx="42" cy="96" r="9" fill="#fff"/><circle cx="64" cy="89" r="9" fill="#fff"/><circle cx="44" cy="97" r="4.5" fill="#1F2D4D"/><circle cx="66" cy="90" r="4.5" fill="#1F2D4D"/><path d="M50 106l14-3-9 11z" fill="#FFB020" stroke="#1F2D4D" stroke-width="2.5" stroke-linejoin="round"/><circle cx="31" cy="110" r="5" fill="#FF9BBC"/><circle cx="75" cy="99" r="5" fill="#FF9BBC"/></svg>`;
+const PIPO=`<svg viewBox="0 0 120 140" aria-hidden="true"><path d="M84 14C112 30 116 56 100 78C104 58 98 44 84 40Z" class="haste"/><rect class="haste" x="78" y="10" width="9" height="92" rx="4.5"/><ellipse cx="54" cy="102" rx="38" ry="29" transform="rotate(-18 54 102)" fill="#FF5D8F" stroke="#1F2D4D" stroke-width="5"/><circle cx="42" cy="96" r="9" fill="#fff"/><circle cx="64" cy="89" r="9" fill="#fff"/><circle cx="44" cy="97" r="4.5" fill="#1F2D4D"/><circle cx="66" cy="90" r="4.5" fill="#1F2D4D"/><path d="M50 106l14-3-9 11z" fill="#FFB020" stroke="#1F2D4D" stroke-width="2.5" stroke-linejoin="round"/><circle cx="31" cy="110" r="5" fill="#FF9BBC"/><circle cx="75" cy="99" r="5" fill="#FF9BBC"/></svg>`;
 ['heroPipo','brandPipo','guidePipo','freePipo','winPipo'].forEach(id=>{$('#'+id).innerHTML=PIPO;});
 function jump(){const p=$('#guidePipo');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump');}
 
