@@ -22,12 +22,18 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 | 3 | 🏠 A casinha das notas | As 5 linhas e os 4 espaços da pauta |
 | 4 | 🐣 Na linha ou no espaço? | A posição das notas na pauta |
 | 5 | 🎈 Dó, Ré, Mi | As três primeiras notas |
-| 6 | ☀️ Chegaram Fá e Sol | Mais duas notas |
-| 7 | 🌈 Lá, Si e Dó fininho | A escala completa |
-| 8 | 🎩 Notas sem cor | Ler pela posição, sem a ajuda das cores |
-| 9 | 🐢 Rapidinha ou comprida? | Semínima e mínima |
-| 10 | ⭐ Brilha, brilha, estrelinha | Tocar uma música lendo a partitura |
-| 11 | 🎻 Ode à Alegria | Tocar uma música lendo a partitura |
+| 6 | 🐼 Dó, Ré, Mi sem cor | As mesmas três notas, sem a ajuda das cores |
+| 7 | ☀️ Chegaram Fá e Sol | Mais duas notas |
+| 8 | 🐧 Fá e Sol sem cor | As mesmas duas notas, sem a ajuda das cores |
+| 9 | 🌻 Dó, Ré, Mi, Fá e Sol | Misturar as cinco notas já aprendidas |
+| 10 | ⚽ Dó, Ré, Mi, Fá e Sol sem cor | As mesmas cinco notas, sem a ajuda das cores |
+| 11 | 🌈 Lá, Si e Dó fininho | As três últimas notas |
+| 12 | 🦓 Lá, Si e Dó fininho sem cor | As mesmas três notas, sem a ajuda das cores |
+| 13 | 🎪 Todas as notas | A escala completa, de Dó a Dó |
+| 14 | 🎩 Todas as notas sem cor | Ler todas as notas só pela posição |
+| 15 | 🐢 Rapidinha ou comprida? | Semínima e mínima |
+| 16 | ⭐ Brilha, brilha, estrelinha | Tocar uma música lendo a partitura |
+| 17 | 🎻 Ode à Alegria | Tocar uma música lendo a partitura |
 
 Há também o modo **Sinos livres**, em que cada nota tocada aparece na pauta.
 

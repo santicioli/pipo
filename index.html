@@ -297,7 +297,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 
   <dialog id="parents" aria-label="Para os pais">
     <h2>Para os pais</h2>
-    <p>O jogo segue uma trilha: primeiro a criança aprende a ouvir (sons agudos e graves, notas que sobem e descem), depois conhece a pauta, as linhas e os espaços, e só então aprende as notas, três de cada vez. As cores ajudam no começo e somem na fase 8, para que a leitura passe a ser pela posição na pauta. No fim, ela toca músicas de verdade lendo a partitura.</p>
+    <p>O jogo segue uma trilha: primeiro a criança aprende a ouvir (sons agudos e graves, notas que sobem e descem), depois conhece a pauta, as linhas e os espaços, e só então aprende as notas, em pequenos grupos. As cores ajudam no começo. Depois de cada grupo vem uma fase com as mesmas notas sem cor e, na fase 14, todas aparecem sem cor, para que a leitura passe a ser pela posição na pauta. No fim, ela toca músicas de verdade lendo a partitura.</p>
     <p>Sessões curtas funcionam melhor: de 5 a 10 minutos, uma ou duas fases por dia. Parar enquanto ainda está divertido faz a criança querer voltar. Repetir uma fase já vencida é ótimo para fixar.</p>
     <p>Jogue junto. Cante o nome das notas, bata palmas no ritmo e comemore cada acerto. Quando ela errar duas vezes, o Pipo mostra uma dica balançando a resposta certa.</p>
     <p>A voz do Pipo usa a leitura em voz alta do navegador. Se ela estiver muda ou estranha, desligue e leia as falas do balão para a criança. O botão da orelha repete a instrução.</p>
@@ -345,22 +345,29 @@ const PRAISE=['Muito bem!','Isso aí!','Uhuu, acertou!','Que orelha boa!','Parab
 const TRY=['Quase! Tenta de novo.','Hmm, não foi essa. Tenta outra vez!','Opa! Vamos tentar de novo?'];
 const NUM=['Um!','Dois!','Três!','Quatro!','Cinco!'];
 
+// fases notes: pool = sinos na tela; fresh = notas novas, apresentadas na introdução; only = pergunta só estas; who = quem perdeu a cor (fala)
 const LEVELS=[
   {id:'agudo',title:'Fino ou grosso?',icon:'🐦',type:'pitch',rounds:6},
   {id:'sobe',title:'Sobe ou desce?',icon:'🚀',type:'updown',rounds:6},
   {id:'casinha',title:'A casinha das notas',icon:'🏠',type:'count',rounds:2},
   {id:'linha',title:'Na linha ou no espaço?',icon:'🐣',type:'linespace',rounds:6},
-  {id:'doremi',title:'Dó, Ré, Mi',icon:'🎈',type:'notes',pool:['C4','D4','E4'],fresh:['C4','D4','E4'],rounds:8},
-  {id:'fasol',title:'Chegaram Fá e Sol',icon:'☀️',type:'notes',pool:['C4','D4','E4','F4','G4'],fresh:['F4','G4'],rounds:8},
-  {id:'lasi',title:'Lá, Si e Dó fininho',icon:'🌈',type:'notes',pool:ORDER,fresh:['A4','B4','C5'],rounds:10},
-  {id:'semcor',title:'Notas sem cor',icon:'🎩',type:'notes',pool:['C4','D4','E4','F4','G4','A4'],plain:true,rounds:8},
+  {id:'doremi',title:'Dó, Ré, Mi',icon:'🎈',type:'notes',pool:['C4','D4','E4'],fresh:['C4','D4','E4'],rounds:10},
+  {id:'doremi-semcor',title:'Dó, Ré, Mi sem cor',icon:'🐼',type:'notes',pool:['C4','D4','E4'],only:['C4','D4','E4'],who:'O Dó, o Ré e o Mi',plain:true,rounds:10},
+  {id:'fasol',title:'Chegaram Fá e Sol',icon:'☀️',type:'notes',pool:['C4','D4','E4','F4','G4'],fresh:['F4','G4'],only:['F4','G4'],rounds:10},
+  {id:'fasol-semcor',title:'Fá e Sol sem cor',icon:'🐧',type:'notes',pool:['C4','D4','E4','F4','G4'],only:['F4','G4'],who:'O Fá e o Sol',plain:true,rounds:10},
+  {id:'dosol',title:'Dó, Ré, Mi, Fá e Sol',icon:'🌻',type:'notes',pool:['C4','D4','E4','F4','G4'],rounds:10},
+  {id:'dosol-semcor',title:'Dó, Ré, Mi, Fá e Sol sem cor',icon:'⚽',type:'notes',pool:['C4','D4','E4','F4','G4'],who:'O Dó, o Ré, o Mi, o Fá e o Sol',plain:true,rounds:10},
+  {id:'lasi',title:'Lá, Si e Dó fininho',icon:'🌈',type:'notes',pool:ORDER,fresh:['A4','B4','C5'],only:['A4','B4','C5'],rounds:10},
+  {id:'lasi-semcor',title:'Lá, Si e Dó fininho sem cor',icon:'🦓',type:'notes',pool:ORDER,only:['A4','B4','C5'],who:'O Lá, o Si e o Dó fininho',plain:true,rounds:10},
+  {id:'todas',title:'Todas as notas',icon:'🎪',type:'notes',pool:ORDER,rounds:10},
+  {id:'semcor',title:'Todas as notas sem cor',icon:'🎩',type:'notes',pool:ORDER,who:'Todas as notas',plain:true,rounds:10},
   {id:'ritmo',title:'Rapidinha ou comprida?',icon:'🐢',type:'rhythm',rounds:6},
   {id:'brilha',title:'Brilha, brilha, estrelinha',icon:'⭐',type:'song',
     melody:[['C4',1],['C4',1],['G4',1],['G4',1],['A4',1],['A4',1],['G4',2],['F4',1],['F4',1],['E4',1],['E4',1],['D4',1],['D4',1],['C4',2]]},
   {id:'ode',title:'Ode à Alegria',icon:'🎻',type:'song',
     melody:[['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['F4',1],['E4',1],['D4',1],['C4',1],['C4',1],['D4',1],['E4',1],['E4',1],['D4',1],['D4',2]]}
 ];
-const XS=[50,78,60,26,16,40,72,84,56,26,46];
+const XS=[50,78,60,26,16,40,72,84,56,26,46,74,60,30,18,44,70];
 
 /* ---------- progresso ---------- */
 const KEY='pipo-notas-v1';
@@ -529,7 +536,7 @@ function show(id){
   if(id==='map')renderMap();
   if(id==='free')freeInit();
 }
-function unlocked(i){return save.unlockAll||i===0||(save.stars[LEVELS[i-1].id]||0)>0;}
+function unlocked(i){return save.unlockAll||i===0||save.stars[LEVELS[i].id]>0||(save.stars[LEVELS[i-1].id]||0)>0;}
 function renderMap(){
   const tr=$('#trail');tr.querySelectorAll('.stop').forEach(n=>n.remove());
   const nowIdx=LEVELS.findIndex((L,i)=>unlocked(i)&&!save.stars[L.id]);
@@ -682,10 +689,10 @@ const INTROS={
   ],
   notes:L=>{
     const st=[];const sp=Math.min(80,470/L.pool.length);
-    if(L.plain)st.push({text:'Agora as notas tiraram a roupa colorida! Olhe bem onde cada uma mora na casinha. Os sinos continuam coloridos para ajudar.',
-      stage:staff(L.pool.map(id=>({id,plain:true})),{x0:140,sp}),sound:()=>playSeq(L.pool,500)});
+    if(L.plain)st.push({text:L.who+' tiraram a roupa colorida! Olhe bem onde cada nota mora na casinha. Os sinos continuam coloridos para ajudar.',
+      stage:staff((L.only||L.pool).map(id=>({id,plain:true})),{x0:140,sp}),sound:()=>playSeq(L.only||L.pool,500)});
     (L.fresh||[]).forEach(id=>st.push({text:DESC[id],stage:one({id,hl:true}),sound:()=>tone(NOTES[id].f,.9)}));
-    if(!L.plain)st.push({text:'Escuta todas juntas, subindo a escadinha!',stage:staff(L.pool.map(id=>({id})),{x0:140,sp}),sound:()=>playSeq(L.pool,500)});
+    if(!L.plain)st.push({text:(L.fresh?'':'Agora vamos misturar as notas que você já conhece! ')+'Escuta todas juntas, subindo a escadinha!',stage:staff(L.pool.map(id=>({id})),{x0:140,sp}),sound:()=>playSeq(L.pool,500)});
     return st;
   },
   rhythm:()=>[
@@ -702,6 +709,18 @@ const INTROS={
 };
 
 /* ---------- rodadas ---------- */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// sorteia a ordem das notas da fase: todas aparecem, e as rodadas que sobram repetem algumas;
+// a mesma nota não vem seguida; com só duas notas pode vir duas vezes, senão a ordem seria sempre alternada
+function noteQueue(L){
+  const ids=L.only||L.pool,run=ids.length>2?1:2;
+  let q=[...ids];
+  while(q.length<L.rounds)q.push(...shuffle(ids).slice(0,L.rounds-q.length));
+  const repeats=a=>a.some((id,i)=>i>=run&&a.slice(i-run,i).every(x=>x===id));
+  for(let t=0;t<500;t++){q=shuffle(q);if(!repeats(q))break;}
+  return q;
+}
+
 const ROUNDS={
   pitch:()=>{
     const high=coin();const base=high?rand([1047,1175,1319]):rand([131,147,165]);
@@ -745,7 +764,8 @@ const ROUNDS={
     choices([{art:mini(true),label:'Na linha',ok:onLine},{art:mini(false),label:'No espaço',ok:!onLine}]);
   },
   notes:L=>{
-    let id;do{id=(L.fresh&&Math.random()<.5)?rand(L.fresh):rand(L.pool);}while(id===G.last&&L.pool.length>1);G.last=id;
+    if(!G.queue)G.queue=noteQueue(L);
+    const id=G.queue[G.round];
     $('#stage').innerHTML=one({id,plain:L.plain});
     ask('Qual é essa nota? Toque no sino!');
     const a=$('#answers');a.innerHTML='';

@@ -22,7 +22,9 @@ Os jogadores podem ainda não saber ler, por isso as instruções são faladas a
 - `INTROS[type](L)`: retorna os passos do tutorial `{text, stage, sound}`, executados por `runIntro`.
 - `ROUNDS[type](L)`: desenha uma rodada em `#stage` (pergunta) e `#answers` (resposta).
 
-Uma nova fase `notes` ou `song` só precisa de uma entrada em `LEVELS`; uma mecânica nova precisa dos dois handlers. Uma fase é liberada quando a anterior tem pelo menos uma estrela.
+Nas fases `notes`, `noteQueue(L)` sorteia a ordem das perguntas a cada partida e garante que todas as notas apareçam.
+
+Uma nova fase `notes` ou `song` só precisa de uma entrada em `LEVELS`; uma mecânica nova precisa dos dois handlers. Uma fase é liberada quando a anterior tem pelo menos uma estrela, e continua aberta se ela mesma já tiver estrelas (assim, inserir fases no meio da trilha não tranca o que o jogador já venceu).
 
 **Ciclo da rodada.** `startLevel` → `runIntro` → `nextRound` → `ROUNDS[type]` → `right()` / `wrong()` → … → `finish()`. O estado da fase atual fica na variável `G`, compartilhada por toda a IIFE. `right()` ativa `G.busy` (os handlers de entrada precisam verificá-lo) e avança a rodada; `wrong()` conta os erros e faz a resposta certa balançar após dois erros na rodada (`G.rErr`). As estrelas vêm dos erros divididos pelo número de rodadas (ou pelo tamanho da melodia, nas músicas). `ask(pergunta, som)` fala a pergunta, depois toca o som, e registra `G.repeat` para o botão 👂. Fases de música são uma única rodada que controla a própria barra de progresso e chama `finish()` diretamente.
 
@@ -36,6 +38,6 @@ Uma nova fase `notes` ou `song` só precisa de uma entrada em `LEVELS`; uma mec�
 
 ## O que precisa ficar sincronizado
 
-- O texto do diálogo dos pais diz que as cores somem "na fase 8" (a fase `semcor`); atualize-o se as fases forem reordenadas ou se alguma for inserida antes dela.
+- O texto do diálogo dos pais diz que todas as notas aparecem sem cor "na fase 14" (a fase `semcor`); atualize-o se as fases forem reordenadas ou se alguma for inserida antes dela.
 - `XS` guarda a posição horizontal de cada fase no mapa e recomeça do início se houver mais fases do que valores.
 - As variáveis do tema escuro são declaradas duas vezes no CSS: na media query `prefers-color-scheme` e em `[data-theme="dark"]`.
