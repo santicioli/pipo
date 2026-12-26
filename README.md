@@ -1,4 +1,4 @@
-# 🎵 Pipo e as Notas
+# 🎵 Pipo
 
 Jogo de navegador que ensina crianças pequenas a ler partitura brincando, um passinho de cada vez.
 
