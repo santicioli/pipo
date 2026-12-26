@@ -24,6 +24,8 @@ Os jogadores podem ainda não saber ler, por isso as instruções são faladas a
 
 Nas fases `notes`, `noteQueue(L)` sorteia a ordem das perguntas a cada partida e garante que todas as notas apareçam.
 
+Cada música fica em `MELODIES` e tem duas fases `song`: a colorida e a sem cor (`plain:true`, com `id` terminado em `-semcor`), em que cada nota ganha a cor depois de tocada.
+
 Uma nova fase `notes` ou `song` só precisa de uma entrada em `LEVELS`; uma mecânica nova precisa dos dois handlers. Uma fase é liberada quando a anterior tem pelo menos uma estrela, e continua aberta se ela mesma já tiver estrelas (assim, inserir fases no meio da trilha não tranca o que o jogador já venceu).
 
 **Ciclo da rodada.** `startLevel` → `runIntro` → `nextRound` → `ROUNDS[type]` → `right()` / `wrong()` → … → `finish()`. O estado da fase atual fica na variável `G`, compartilhada por toda a IIFE. `right()` ativa `G.busy` (os handlers de entrada precisam verificá-lo) e avança a rodada; `wrong()` conta os erros e faz a resposta certa balançar após dois erros na rodada (`G.rErr`). As estrelas vêm dos erros divididos pelo número de rodadas (ou pelo tamanho da melodia, nas músicas). `ask(pergunta, som)` fala a pergunta, depois toca o som, e registra `G.repeat` para o botão 👂. Fases de música são uma única rodada que controla a própria barra de progresso e chama `finish()` diretamente.

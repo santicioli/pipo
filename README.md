@@ -33,7 +33,9 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 | 14 | 🎩 Todas as notas sem cor | Ler todas as notas só pela posição |
 | 15 | 🐢 Rapidinha ou comprida? | Semínima e mínima |
 | 16 | ⭐ Brilha, brilha, estrelinha | Tocar uma música lendo a partitura |
-| 17 | 🎻 Ode à Alegria | Tocar uma música lendo a partitura |
+| 17 | 🌙 Brilha, brilha, estrelinha sem cor | A mesma música, sem a ajuda das cores |
+| 18 | 🎻 Ode à Alegria | Tocar uma música lendo a partitura |
+| 19 | 🎼 Ode à Alegria sem cor | A mesma música, sem a ajuda das cores |
 
 Há também o modo **Sinos livres**, em que cada nota tocada aparece na pauta.
 
