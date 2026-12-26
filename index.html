@@ -121,6 +121,8 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .note .head{fill:var(--c);stroke:var(--edge);stroke-width:2.5;transition:fill .3s}
 .note .head.hollow{fill:none;stroke:var(--c);stroke-width:5}
 .note .stem{stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.note .shine{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;opacity:.6}
+.note.plain .gloss{display:none}
 .note .eye{fill:#fff;stroke:#1F2D4D;stroke-width:1.5}.note .pupil{fill:#1F2D4D}
 .note .halo{fill:var(--sun);opacity:0;transform-box:fill-box;transform-origin:center}
 .note.hl .halo{opacity:.65;animation:pulse 1s ease-in-out infinite}
@@ -163,8 +165,10 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .bell .nm{fill:#fff;stroke:#1F2D4D;stroke-width:6;stroke-linejoin:round;paint-order:stroke;font-weight:800;font-size:33px}
 .bell.hit .knob{animation:press .25s ease-out}
 .bell.hit .body{animation:ding .45s ease-out;transform-box:fill-box;transform-origin:50% 100%}
-.bell.hint svg{animation:wiggle .9s ease-in-out infinite;filter:drop-shadow(0 0 9px var(--glow))}
-.bell.hint .dome{stroke:var(--glow);stroke-width:6}
+/* dica: anel e brilho na cor do próprio sino, por fora do contorno escuro */
+.bell.hint{z-index:2}
+.bell.hint svg{animation:hintbell 1.3s ease-in-out infinite;
+  filter:drop-shadow(2.5px 0 0 var(--c)) drop-shadow(-2.5px 0 0 var(--c)) drop-shadow(0 2.5px 0 var(--c)) drop-shadow(0 -2.5px 0 var(--c)) drop-shadow(0 0 8px var(--g))}
 .bell.nope{animation:shake .4s ease}
 
 /* livre */
@@ -202,6 +206,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 @keyframes pulse{0%,100%{transform:scale(.85)}50%{transform:scale(1.1)}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes hintbell{0%,70%,100%{transform:rotate(0) scale(1)}12%{transform:rotate(-8deg) scale(1.1)}28%{transform:rotate(8deg) scale(1.1)}42%{transform:rotate(-5deg) scale(1.07)}56%{transform:rotate(3deg) scale(1.03)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 @keyframes press{0%,100%{transform:translateY(0)}35%{transform:translateY(7px)}}
 @keyframes ding{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}55%{transform:rotate(3deg)}80%{transform:rotate(-1.5deg)}}
@@ -313,6 +318,7 @@ const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=nu
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- notas ---------- */
+// glow: cor do brilho da dica no sino, quando a própria cor (c) não aparece sobre o fundo claro
 const NOTES={
   C4:{letter:'C',say:'Dó',step:-2,f:261.63,c:'#E63946'},
   D4:{letter:'D',say:'Ré',step:-1,f:293.66,c:'#F77F00'},
@@ -321,7 +327,7 @@ const NOTES={
   G4:{letter:'G',say:'Sol',step:2,f:392.00,c:'#19A0D8'},
   A4:{letter:'A',say:'Lá',step:3,f:440.00,c:'#4755D6'},
   B4:{letter:'B',say:'Si',step:4,f:493.88,c:'#9A48C9'},
-  C5:{letter:'C',say:'Dó fininho',step:5,f:523.25,c:'#FFFFFF'}
+  C5:{letter:'C',say:'Dó fininho',step:5,f:523.25,c:'#FFFFFF',glow:'#6F86B5'}
 };
 const ORDER=['C4','D4','E4','F4','G4','A4','B4','C5'];
 const PALETTE=ORDER.map(k=>NOTES[k].c);
@@ -419,20 +425,29 @@ function jump(){const p=$('#guidePipo');p.classList.remove('jump');void p.offset
 /* ---------- pauta ---------- */
 const LINE0=150,GAP=24,HALF=12;
 const yOf=s=>LINE0-s*HALF;
-const CLEF=`<text class="clef" x="22" y="${LINE0-GAP}" aria-hidden="true">\u{1D11E}</text>`;
+const CLEF=`<text class="clef" x="22" y="${LINE0}" aria-hidden="true">\u{1D11E}</text>`;
+// luz e sombra dos sinos e das notas, para as cores ficarem iguais nos dois.
+// Cada desenho tem seu próprio degradê: ids repetidos falham quando o primeiro está numa tela escondida
+let glossUid=0;
+const glossId=()=>'gloss'+(++glossUid);
+const glossDef=g=>`<defs><linearGradient id="${g}"><stop offset="0" stop-color="#0B1430" stop-opacity=".16"/><stop offset=".28" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0B1430" stop-opacity=".3"/></linearGradient></defs>`;
 function noteSVG(n,x){
   const N=n.id?NOTES[n.id]:null;
   const step=n.step!=null?n.step:N.step;const y=yOf(step);
   const color=n.plain?'var(--line)':(n.color||(N?N.c:'var(--line)'));
   const hollow=n.dur==='h';const up=step<4;
-  let g=`<g class="note${n.cls?' '+n.cls:''}${n.hl?' hl':''}" style="--c:${color}">`;
+  let g=`<g class="note${n.plain?' plain':''}${n.cls?' '+n.cls:''}${n.hl?' hl':''}" style="--c:${color}">`;
   g+=`<circle class="halo" cx="${x}" cy="${y}" r="27"/>`;
   for(let s=-2;s>=step;s-=2)g+=`<line class="sl" x1="${x-25}" x2="${x+25}" y1="${yOf(s)}" y2="${yOf(s)}"/>`;
   for(let s=10;s<=step;s+=2)g+=`<line class="sl" x1="${x-25}" x2="${x+25}" y1="${yOf(s)}" y2="${yOf(s)}"/>`;
   const sx=up?x+14:x-14,y1=up?y-3:y+3,y2=up?y-66:y+66;
   g+=`<line class="stem" x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}"/>`;
   g+=`<ellipse class="head${hollow?' hollow':''}" cx="${x}" cy="${y}" rx="15.5" ry="11" transform="rotate(-22 ${x} ${y})"/>`;
-  if(!hollow)g+=`<circle class="eye" cx="${x-5}" cy="${y-2}" r="3.9"/><circle class="eye" cx="${x+5}" cy="${y-5}" r="3.9"/><circle class="pupil" cx="${x-4.2}" cy="${y-1.6}" r="1.9"/><circle class="pupil" cx="${x+5.8}" cy="${y-4.6}" r="1.9"/>`;
+  if(!hollow){
+    const id=glossId();
+    g+=glossDef(id)+`<g class="gloss"><ellipse cx="${x}" cy="${y}" rx="14.6" ry="10.1" transform="rotate(-22 ${x} ${y})" fill="url(#${id})"/><path class="shine" d="M${x-10.5} ${y+5.5}Q${x-7} ${y+8} ${x-2} ${y+7}"/></g>`;
+    g+=`<circle class="eye" cx="${x-5}" cy="${y-2}" r="3.9"/><circle class="eye" cx="${x+5}" cy="${y-5}" r="3.9"/><circle class="pupil" cx="${x-4.2}" cy="${y-1.6}" r="1.9"/><circle class="pupil" cx="${x+5.8}" cy="${y-4.6}" r="1.9"/>`;
+  }
   return g+'</g>';
 }
 function staff(notes=[],o={}){
@@ -475,13 +490,10 @@ function scrollSong(i){
 }
 
 /* ---------- sinos de mesa ---------- */
-let bellUid=0;
-// cada sino tem seu próprio degradê: ids repetidos falham quando o primeiro está numa tela escondida
 function bellSVG(letter){
-  const g='bell'+(++bellUid);
+  const g=glossId();
   const dome='M28 41C29 33 38 31 50 31S71 33 72 41L78 62C79 66 83 68 87 71Q91 74 89 81C82 91 18 91 11 81Q9 74 13 71C17 68 21 66 22 62Z';
-  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <defs><linearGradient id="${g}"><stop offset="0" stop-color="#0B1430" stop-opacity=".16"/><stop offset=".28" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0B1430" stop-opacity=".3"/></linearGradient></defs>
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${glossDef(g)}
     <path class="cream ol" d="M3 84C3 72 97 72 97 84V88C97 101 3 101 3 88Z"/>
     <g class="knob"><rect class="metal ol" x="46" y="12" width="8" height="16"/><path class="thread" d="M46 18.5L54 16.5M46 22.5L54 20.5"/><path class="cream ol" d="M35 6.5C35 1 65 1 65 6.5V10C65 15.5 35 15.5 35 10Z"/><ellipse class="dot" cx="50" cy="6.5" rx="9" ry="2.5"/></g>
     <g class="body">
@@ -498,7 +510,7 @@ function bells(ids,onPress){
   const bs=ids.map(id=>{
     const N=NOTES[id];
     const b=el('button','bell',bellSVG(N.letter));
-    b.dataset.id=id;b.style.setProperty('--c',N.c);
+    b.dataset.id=id;b.style.setProperty('--c',N.c);b.style.setProperty('--g',N.glow||N.c);
     b.setAttribute('aria-label',`Sino ${N.letter}, ${N.say}`);w.appendChild(b);return b;
   });
   const fire=b=>{ac();b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');onPress(b.dataset.id,b,bs);};
@@ -741,7 +753,7 @@ const ROUNDS={
       if(G.busy)return;tone(NOTES[pid].f,.8);
       if(pid===id){
         all.forEach(x=>x.classList.remove('hint'));
-        if(L.plain){const n=$('#stage .note');if(n)n.style.setProperty('--c',NOTES[id].c);}
+        if(L.plain){const n=$('#stage .note');if(n){n.classList.remove('plain');n.style.setProperty('--c',NOTES[id].c);}}
         right(`Isso! É o ${NOTES[id].say}!`,250);
       }else wrong(b,all.find(x=>x.dataset.id===id),{sfx:false});
     }));
