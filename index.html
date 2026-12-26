@@ -720,10 +720,10 @@ function tone(f,dur=.7,when=0,vol=.32,type='triangle'){
 // sino de mesa: [múltiplo da frequência, volume, segundos até quase sumir]
 // soa de duas a três oitavas acima da nota escrita (múltiplos 4 e 8), como um sininho pequeno;
 // o par 8 e 8.01 faz o metal "tremular"; os dois últimos são a batida do martelinho
-const PARTIALS=[[2,.12,.5],[4,.95,.5],[8,.4,.45],[8.01,.13,.45],[10.8,.14,.12],[17.8,.05,.04]];
+const PARTIALS=[[2,.12,.3],[4,.95,.3],[8,.4,.27],[8.01,.13,.27],[10.8,.14,.09],[17.8,.05,.03]];
 let bellOut=null;
 // dur é quando o sino é abafado; o limitador evita distorção com vários sinos soando juntos
-function ring(f,dur=.45,when=0,vol=.32){
+function ring(f,dur=.3,when=0,vol=.32){
   const c=ac();if(!c)return;
   if(!bellOut||bellOut.context!==c){
     bellOut=c.createDynamicsCompressor();
@@ -731,7 +731,7 @@ function ring(f,dur=.45,when=0,vol=.32){
     // o limitador aumenta o volume sozinho; este ganho compensa
     const out=c.createGain();out.gain.value=.52;bellOut.connect(out);out.connect(c.destination);
   }
-  const t=c.currentTime+when+.01,end=t+dur+.3,slow=dur>1?3.4:1; // nota comprida some mais devagar, para soar até o fim
+  const t=c.currentTime+when+.01,end=t+dur+.3,slow=dur>.5?2:1; // a mínima (0,6 s) some mais devagar que a semínima (0,3 s)
   const damp=c.createGain();damp.connect(bellOut);
   damp.gain.setValueAtTime(1,t);damp.gain.setTargetAtTime(0,t+dur*.9,.05);
   PARTIALS.forEach(([m,v,d])=>{
@@ -1005,7 +1005,7 @@ function playMelody(mel,root,done){
   mel.forEach((m,i)=>{
     const d=m[1]*beat;
     later(()=>{
-      ring(NOTES[m[0]].f,Math.max(.45,d/1000*.95));
+      ring(NOTES[m[0]].f,m[1]===2?.6:.3);
       if(root){const a=ns();a.forEach(n=>n.classList.remove('hl'));if(a[i]){a[i].classList.add('hl');if(root==='#freeStage')scrollSong(i,root,FREE_X0,FREE_SP);else scrollSong(i);}}
     },t);
     t+=d;
@@ -1044,8 +1044,8 @@ const INTROS={
     return st;
   },
   rhythm:()=>[
-    {text:'Algumas notas são rapidinhas. Essa é a semínima, pintadinha por dentro. Tá!',stage:one({id:'G4',hl:true}),sound:()=>ring(392,.28)},
-    {text:'Outras notas são compridas. Essa é a mínima, vazadinha no meio. Tááá!',stage:one({id:'G4',dur:'h',hl:true}),sound:()=>ring(392,1.6)}
+    {text:'Algumas notas são rapidinhas. Essa é a semínima, pintadinha por dentro. Tá!',stage:one({id:'G4',hl:true}),sound:()=>ring(392,.3)},
+    {text:'Outras notas são compridas. Essa é a mínima, vazadinha no meio. Tááá!',stage:one({id:'G4',dur:'h',hl:true}),sound:()=>ring(392,.6)}
   ],
   song:L=>{
     const st=`<div class="songwrap">${songSVG(L.melody,L.plain)}</div>`;
@@ -1129,7 +1129,7 @@ const ROUNDS={
     }));
   },
   rhythm:()=>{
-    const long=coin();const play=()=>long?ring(392,1.6):ring(392,.28);
+    const long=coin();const play=()=>long?ring(392,.6):ring(392,.3);
     listenBtn(play);
     ask('Escuta! Foi uma nota rapidinha ou comprida?',play);
     choices([{art:fig('q')+'🐇',label:'Semínima',ok:!long},{art:fig('h')+'🐢',label:'Mínima',ok:long}]);
@@ -1151,7 +1151,7 @@ const ROUNDS={
     const a=$('#answers');a.innerHTML='';
     a.appendChild(bells(pool,(pid,b,all)=>{
       if(G.busy)return;const exp=mel[pos];
-      ring(NOTES[pid].f,(pid===exp[0]&&exp[1]===2)?1.6:.45);
+      ring(NOTES[pid].f,(pid===exp[0]&&exp[1]===2)?.6:.3);
       if(pid===exp[0]){
         all.forEach(x=>x.classList.remove('hint'));G.rErr=0;pos++;mark();
         if(pos===mel.length){
