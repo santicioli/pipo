@@ -59,7 +59,7 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 | 177 a 182 | 🎵 Abrigado em Jesus | Hino em partes, inteiro e sem cor |
 | 183 a 190 | 🎵 Reunidos nós estamos | Hino em partes, inteiro e sem cor |
 
-Há também o modo **Sinos livres**, em que cada nota tocada aparece na pauta.
+Há também o modo **Sinos livres**, em que cada nota tocada aparece na pauta (até 32) e a melodia pode ser ouvida desde o começo.
 
 ## Para os pais
 

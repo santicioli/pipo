@@ -226,6 +226,14 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
   .listen{width:90px;height:90px;font-size:44px}
   .hero{margin-top:10px}
 }
+/* "Para os pais" cabe inteiro na tela do celular */
+@media (max-width:480px){
+  dialog{padding:16px 16px 20px;max-height:94vh}
+  dialog h2{font-size:26px;margin-bottom:8px}
+  dialog p{font-size:16px;line-height:1.4;margin-bottom:9px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:12px}
+  .row .btn{font-size:15px;line-height:1.2;padding:6px 8px;min-height:48px}
+}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
@@ -275,7 +283,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
       <div class="dots"></div>
       <span style="width:58px"></span>
     </header>
-    <div class="guide"><div class="pipo" id="freePipo"></div><p class="bubble">Toque nos sinos e veja a nota aparecer na pauta!</p></div>
+    <div class="guide"><div class="pipo" id="freePipo"></div><p class="bubble" id="freeText">Toque nos sinos e veja a nota aparecer na pauta!</p></div>
     <div class="stage" id="freeStage"></div>
     <div class="free-tools">
       <button class="btn sunny" id="freePlay">▶ Tocar</button>
@@ -299,10 +307,10 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 
   <dialog id="parents" aria-label="Para os pais">
     <h2>Para os pais</h2>
-    <p>O jogo segue uma trilha: primeiro a criança aprende a ouvir (sons agudos e graves, notas que sobem e descem), depois conhece a pauta, as linhas e os espaços, e só então aprende o Natan, em pequenos grupos. As cores ajudam no começo, e depois cada grupo aparece sem cor, para que a leitura passe a ser pela posição na pauta. Sempre que aprende notas novas, a criança ganha músicas para tocar com elas, primeiro em partes pequenas e depois inteiras, com e sem cores.</p>
-    <p>Sessões curtas funcionam melhor: de 5 a 10 minutos, uma ou duas fases por dia. Parar enquanto ainda está divertido faz a criança querer voltar. Repetir uma fase já vencida é ótimo para fixar.</p>
-    <p>Jogue junto. Cante o nome das notas, bata palmas no ritmo e comemore cada acerto. Quando ela errar duas vezes, o Pipo mostra uma dica balançando a resposta certa.</p>
-    <p>A voz do Pipo usa a leitura em voz alta do navegador. Se ela estiver muda ou estranha, desligue e leia as falas do balão para a criança. O botão da orelha repete a instrução.</p>
+    <p><b>Como funciona:</b> a criança aprende a ouvir, conhece a pauta e lê as notas, primeiro com cores e depois sem. A cada grupo de notas, ganha músicas para tocar.</p>
+    <p><b>Quanto tempo:</b> de 5 a 10 minutos por dia. Repetir fases ajuda a fixar.</p>
+    <p><b>Jogue junto:</b> cante as notas, bata palmas e comemore. Depois de dois erros, o sino certo balança.</p>
+    <p><b>Voz:</b> o botão 👂 repete a instrução. Se a voz falhar, desligue e leia o balão para a criança.</p>
     <div class="row">
       <button class="btn" id="voiceBtn"></button>
       <button class="btn" id="unlockBtn"></button>
@@ -829,11 +837,11 @@ function songSVG(mel,plain){
   mel.forEach((m,i)=>{beats+=m[1];if(beats%4===0){const x=SONG_X0+i*SONG_SP+SONG_SP/2;extra+=`<line class="barl${i===mel.length-1?' end':''}" x1="${x}" x2="${x}" y1="${LINE0}" y2="${LINE0-4*GAP}"/>`;}});
   return staff(mel.map(m=>({id:m[0],plain,dur:m[1]===2?'h':'q'})),{W,x0:SONG_X0,sp:SONG_SP,extra,label:'Partitura da música',style:`width:${Math.round(W*.8)}px`});
 }
-function scrollSong(i){
-  const w=document.querySelector('#stage .songwrap');if(!w)return;
+function scrollSong(i,root='#stage',x0=SONG_X0,sp=SONG_SP){
+  const w=document.querySelector(root+' .songwrap');if(!w)return;
   const svg=w.querySelector('svg');const vb=svg.viewBox.baseVal;
   const sc=svg.getBoundingClientRect().width/vb.width;
-  w.scrollTo({left:Math.max(0,(SONG_X0+i*SONG_SP)*sc-w.clientWidth/2),behavior:'smooth'});
+  w.scrollTo({left:Math.max(0,(x0+i*sp)*sc-w.clientWidth/2),behavior:'smooth'});
 }
 
 /* ---------- sinos de mesa ---------- */
@@ -998,7 +1006,7 @@ function playMelody(mel,root,done){
     const d=m[1]*beat;
     later(()=>{
       ring(NOTES[m[0]].f,Math.max(.45,d/1000*.95));
-      if(root){const a=ns();a.forEach(n=>n.classList.remove('hl'));if(a[i]){a[i].classList.add('hl');if(root==='#stage')scrollSong(i);}}
+      if(root){const a=ns();a.forEach(n=>n.classList.remove('hl'));if(a[i]){a[i].classList.add('hl');if(root==='#freeStage')scrollSong(i,root,FREE_X0,FREE_SP);else scrollSong(i);}}
     },t);
     t+=d;
   });
@@ -1185,17 +1193,29 @@ function confetti(){
 }
 
 /* ---------- sinos livres ---------- */
+// 32 notas = 8 compassos de 4 tempos; as notas nunca saem sozinhas, para tocar sempre desde a primeira
+const FREE_MAX=32,FREE_X0=140,FREE_SP=62;
+const FREE_HINT=$('#freeText').textContent,FREE_FULL='A pauta ficou cheia! Toque em Tocar para ouvir a sua música, ou em Apagar para começar outra.';
 let freeList=[];
 function freeDraw(){
-  const n=freeList.length;
-  $('#freeStage').innerHTML=staff(freeList.map((id,i)=>({id,hl:i===n-1,cls:i===n-1?'pop':''})),{x0:140,sp:62});
+  const n=freeList.length,st=$('#freeStage'),o={x0:FREE_X0,sp:FREE_SP};
+  const notes=freeList.map((id,i)=>({id,hl:i===n-1,cls:i===n-1?'pop':''}));
+  $('#freeText').textContent=n>=FREE_MAX?FREE_FULL:FREE_HINT;
+  st.innerHTML=staff(notes.slice(0,8),o);
+  if(n<=8)return;
+  // passou da largura: a pauta cresce para o lado, com as notas do mesmo tamanho, e mostra a última
+  const b=st.firstElementChild.getBoundingClientRect(),W=FREE_X0+n*FREE_SP;
+  o.W=W;o.style=`width:${Math.round(W*Math.min(b.width/640,b.height/190))}px`;
+  st.innerHTML=`<div class="songwrap">${staff(notes,o)}</div>`;
+  st.firstElementChild.scrollLeft=1e6;
 }
 function freeInit(){
   freeDraw();
   const a=$('#freeKeys');a.innerHTML='';
   a.appendChild(bells(ORDER,id=>{
     tick();ring(NOTES[id].f);
-    freeList.push(id);if(freeList.length>8)freeList.shift();
+    if(freeList.length>=FREE_MAX){say(FREE_FULL);return;}
+    freeList.push(id);
     freeDraw();say(NOTES[id].say);
   }));
 }
