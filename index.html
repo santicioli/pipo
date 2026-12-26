@@ -42,7 +42,7 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .btn{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:4px solid var(--edge);border-radius:22px;
   box-shadow:0 6px 0 var(--edge);cursor:pointer;padding:10px 18px;transition:transform .08s ease,box-shadow .08s ease;touch-action:manipulation}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--edge)}
-.btn:focus-visible,.bar:focus-visible{outline:4px solid var(--glow);outline-offset:4px}
+.btn:focus-visible,.bell:focus-visible{outline:4px solid var(--glow);outline-offset:4px}
 .icon{width:58px;height:58px;padding:0;border-radius:50%;font-size:28px;display:grid;place-items:center;flex:none}
 .sunny{background:var(--sun);color:#1F2D4D}
 
@@ -121,7 +121,7 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .note .head{fill:var(--c);stroke:var(--edge);stroke-width:2.5;transition:fill .3s}
 .note .head.hollow{fill:none;stroke:var(--c);stroke-width:5}
 .note .stem{stroke:var(--line);stroke-width:4;stroke-linecap:round}
-.note .eye{fill:#fff}.note .pupil{fill:#1F2D4D}
+.note .eye{fill:#fff;stroke:#1F2D4D;stroke-width:1.5}.note .pupil{fill:#1F2D4D}
 .note .halo{fill:var(--sun);opacity:0;transform-box:fill-box;transform-origin:center}
 .note.hl .halo{opacity:.65;animation:pulse 1s ease-in-out infinite}
 .note.ghost{opacity:.1}
@@ -145,19 +145,27 @@ h1,h2{margin:0;font-weight:800;line-height:1;letter-spacing:-.01em}
 .songwrap::-webkit-scrollbar{display:none}
 .songwrap svg{flex:none;margin:auto;max-width:none;max-height:none}
 
-/* xilofone */
-.xylo{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.3vw,12px);
-  width:100%;max-width:720px;height:clamp(140px,27vh,230px);padding:8px clamp(8px,2vw,20px)}
-.xylo::before,.xylo::after{content:"";position:absolute;left:3%;right:3%;height:10px;border-radius:6px;background:var(--edge);opacity:.8}
-.xylo::before{top:32%}.xylo::after{bottom:32%}
-.bar{position:relative;z-index:1;flex:1 1 0;min-width:0;max-width:88px;height:var(--h);border:4px solid #1F2D4D;border-radius:14px;
-  background:var(--c);box-shadow:0 5px 0 #1F2D4D;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:8px 0;cursor:pointer;font:inherit;touch-action:manipulation}
-.bar .pin{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-.bar .nm{color:var(--tc);font-weight:800;font-size:clamp(15px,3vw,24px);line-height:1}
-.bar.hit{animation:ring .25s ease-out}
-.bar.hint{animation:wiggle .9s ease-in-out infinite;outline:5px dashed var(--glow);outline-offset:3px}
-.bar.nope{animation:shake .4s ease}
+/* sinos de mesa */
+.bells{position:relative;display:flex;align-items:stretch;justify-content:center;gap:clamp(2px,1vw,10px);
+  width:100%;max-width:760px;height:clamp(120px,24vh,180px);padding:6px clamp(4px,2vw,20px) 10px}
+.bell{position:relative;z-index:1;flex:1 1 0;min-width:0;max-width:150px;border:0;border-radius:18px;background:none;padding:0;
+  display:flex;align-items:flex-end;justify-content:center;cursor:pointer;font:inherit;touch-action:manipulation}
+.bell svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}
+.bell .ol{stroke:#1F2D4D;stroke-width:3.5;stroke-linejoin:round}
+.bell .dome{fill:var(--c)}
+.bell .metal{fill:#DCE4F0}
+.bell .cream{fill:#F6F2E6}
+.bell .dot{fill:var(--c);stroke:#1F2D4D;stroke-width:1}
+.bell .thread{fill:none;stroke:#1F2D4D;stroke-width:1.5}
+.bell .crease{fill:none;stroke:#0B1430;stroke-width:2;stroke-linecap:round;opacity:.28}
+.bell .glint{fill:#fff;opacity:.8}
+.bell .rimlight{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.55}
+.bell .nm{fill:#fff;stroke:#1F2D4D;stroke-width:6;stroke-linejoin:round;paint-order:stroke;font-weight:800;font-size:33px}
+.bell.hit .knob{animation:press .25s ease-out}
+.bell.hit .body{animation:ding .45s ease-out;transform-box:fill-box;transform-origin:50% 100%}
+.bell.hint svg{animation:wiggle .9s ease-in-out infinite;filter:drop-shadow(0 0 9px var(--glow))}
+.bell.hint .dome{stroke:var(--glow);stroke-width:6}
+.bell.nope{animation:shake .4s ease}
 
 /* livre */
 .free-tools{display:flex;gap:12px;justify-content:center;padding-top:4px}
@@ -195,7 +203,8 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-@keyframes ring{0%{transform:translateY(4px)}100%{transform:translateY(0)}}
+@keyframes press{0%,100%{transform:translateY(0)}35%{transform:translateY(7px)}}
+@keyframes ding{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}55%{transform:rotate(3deg)}80%{transform:rotate(-1.5deg)}}
 @keyframes jump{0%{transform:translateY(0)}35%{transform:translateY(-22px)}60%{transform:translateY(0)}80%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 @keyframes blink{50%{stroke:var(--glow);stroke-width:8}}
 @keyframes blinkfill{50%{fill:var(--glow);fill-opacity:.55}}
@@ -204,7 +213,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
 @media (max-height:540px){
   .guide{min-height:0;margin-top:4px}.guide .pipo{width:50px}
   .bubble{font-size:17px;padding:4px 12px}
-  .xylo{height:118px}.answers{min-height:0;padding-bottom:4px}
+  .bells{height:104px}.answers{min-height:0;padding-bottom:4px}
   .ch-art{font-size:46px}.ch-art svg{height:52px}.choice{padding:6px 14px 4px}
   .icon{width:46px;height:46px;font-size:22px}
   .listen{width:90px;height:90px;font-size:44px}
@@ -239,7 +248,7 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
     <div class="trail-scroll" id="trailScroll">
       <div class="trail" id="trail"><svg class="trail-path" id="trailPath" aria-hidden="true"></svg></div>
     </div>
-    <div class="map-foot"><button class="btn free-go" id="freeBtn">🎶 Xilofone livre</button></div>
+    <div class="map-foot"><button class="btn free-go" id="freeBtn">🔔 Sinos livres</button></div>
   </section>
 
   <section id="game" class="screen" aria-label="Jogo">
@@ -253,13 +262,13 @@ dialog p{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
     <div class="answers" id="answers"></div>
   </section>
 
-  <section id="free" class="screen" aria-label="Xilofone livre">
+  <section id="free" class="screen" aria-label="Sinos livres">
     <header class="topbar">
       <button class="btn icon" id="freeHome" aria-label="Voltar ao mapa">🗺️</button>
       <div class="dots"></div>
       <span style="width:58px"></span>
     </header>
-    <div class="guide"><div class="pipo" id="freePipo"></div><p class="bubble">Toque no xilofone e veja a nota aparecer na pauta!</p></div>
+    <div class="guide"><div class="pipo" id="freePipo"></div><p class="bubble">Toque nos sinos e veja a nota aparecer na pauta!</p></div>
     <div class="stage" id="freeStage"></div>
     <div class="free-tools">
       <button class="btn sunny" id="freePlay">▶ Tocar</button>
@@ -305,14 +314,14 @@ const rand=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- notas ---------- */
 const NOTES={
-  C4:{name:'Dó',say:'Dó',step:-2,f:261.63,c:'#E63946',tc:'#fff'},
-  D4:{name:'Ré',say:'Ré',step:-1,f:293.66,c:'#F77F00',tc:'#fff'},
-  E4:{name:'Mi',say:'Mi',step:0,f:329.63,c:'#F2C200',tc:'#4A3A00'},
-  F4:{name:'Fá',say:'Fá',step:1,f:349.23,c:'#2BA84A',tc:'#fff'},
-  G4:{name:'Sol',say:'Sol',step:2,f:392.00,c:'#19A0D8',tc:'#fff'},
-  A4:{name:'Lá',say:'Lá',step:3,f:440.00,c:'#4755D6',tc:'#fff'},
-  B4:{name:'Si',say:'Si',step:4,f:493.88,c:'#9A48C9',tc:'#fff'},
-  C5:{name:'Dó',say:'Dó fininho',step:5,f:523.25,c:'#E63946',tc:'#fff'}
+  C4:{letter:'C',say:'Dó',step:-2,f:261.63,c:'#E63946'},
+  D4:{letter:'D',say:'Ré',step:-1,f:293.66,c:'#F77F00'},
+  E4:{letter:'E',say:'Mi',step:0,f:329.63,c:'#F2C200'},
+  F4:{letter:'F',say:'Fá',step:1,f:349.23,c:'#2BA84A'},
+  G4:{letter:'G',say:'Sol',step:2,f:392.00,c:'#19A0D8'},
+  A4:{letter:'A',say:'Lá',step:3,f:440.00,c:'#4755D6'},
+  B4:{letter:'B',say:'Si',step:4,f:493.88,c:'#9A48C9'},
+  C5:{letter:'C',say:'Dó fininho',step:5,f:523.25,c:'#FFFFFF'}
 };
 const ORDER=['C4','D4','E4','F4','G4','A4','B4','C5'];
 const PALETTE=ORDER.map(k=>NOTES[k].c);
@@ -423,7 +432,7 @@ function noteSVG(n,x){
   const sx=up?x+14:x-14,y1=up?y-3:y+3,y2=up?y-66:y+66;
   g+=`<line class="stem" x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}"/>`;
   g+=`<ellipse class="head${hollow?' hollow':''}" cx="${x}" cy="${y}" rx="15.5" ry="11" transform="rotate(-22 ${x} ${y})"/>`;
-  if(!hollow)g+=`<circle class="eye" cx="${x-5}" cy="${y-2}" r="3.3"/><circle class="eye" cx="${x+5}" cy="${y-5}" r="3.3"/><circle class="pupil" cx="${x-4.2}" cy="${y-1.6}" r="1.6"/><circle class="pupil" cx="${x+5.8}" cy="${y-4.6}" r="1.6"/>`;
+  if(!hollow)g+=`<circle class="eye" cx="${x-5}" cy="${y-2}" r="3.9"/><circle class="eye" cx="${x+5}" cy="${y-5}" r="3.9"/><circle class="pupil" cx="${x-4.2}" cy="${y-1.6}" r="1.9"/><circle class="pupil" cx="${x+5.8}" cy="${y-4.6}" r="1.9"/>`;
   return g+'</g>';
 }
 function staff(notes=[],o={}){
@@ -465,15 +474,32 @@ function scrollSong(i){
   w.scrollTo({left:Math.max(0,(SONG_X0+i*SONG_SP)*sc-w.clientWidth/2),behavior:'smooth'});
 }
 
-/* ---------- xilofone ---------- */
-function xylo(ids,onPress){
-  const w=el('div','xylo');const n=ids.length;
-  const bs=ids.map((id,i)=>{
+/* ---------- sinos de mesa ---------- */
+let bellUid=0;
+// cada sino tem seu próprio degradê: ids repetidos falham quando o primeiro está numa tela escondida
+function bellSVG(letter){
+  const g='bell'+(++bellUid);
+  const dome='M28 41C29 33 38 31 50 31S71 33 72 41L78 62C79 66 83 68 87 71Q91 74 89 81C82 91 18 91 11 81Q9 74 13 71C17 68 21 66 22 62Z';
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs><linearGradient id="${g}"><stop offset="0" stop-color="#0B1430" stop-opacity=".16"/><stop offset=".28" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0B1430" stop-opacity=".3"/></linearGradient></defs>
+    <path class="cream ol" d="M3 84C3 72 97 72 97 84V88C97 101 3 101 3 88Z"/>
+    <g class="knob"><rect class="metal ol" x="46" y="12" width="8" height="16"/><path class="thread" d="M46 18.5L54 16.5M46 22.5L54 20.5"/><path class="cream ol" d="M35 6.5C35 1 65 1 65 6.5V10C65 15.5 35 15.5 35 10Z"/><ellipse class="dot" cx="50" cy="6.5" rx="9" ry="2.5"/></g>
+    <g class="body">
+      <path class="cream ol" d="M41 26C41 22.5 59 22.5 59 26V32C59 35.5 41 35.5 41 32Z"/>
+      <path class="dome ol" d="${dome}"/><path d="${dome}" fill="url(#${g})"/>
+      <path class="crease" d="M22 63C30 72 70 72 78 63"/>
+      <path class="glint" d="M32 42C33 38 38 38 37 42L32 59C31 62 27 61 28 58Z"/>
+      <path class="rimlight" d="M18 75Q27 79 38 80"/>
+      <text class="nm" x="52" y="63" text-anchor="middle">${letter}</text>
+    </g></svg>`;
+}
+function bells(ids,onPress){
+  const w=el('div','bells');
+  const bs=ids.map(id=>{
     const N=NOTES[id];
-    const b=el('button','bar',`<span class="pin"></span><span class="nm">${N.name}</span><span class="pin"></span>`);
-    b.dataset.id=id;b.style.setProperty('--c',N.c);b.style.setProperty('--tc',N.tc);
-    b.style.setProperty('--h',(100-(n>1?i*(38/(n-1)):0))+'%');
-    b.setAttribute('aria-label',N.say);w.appendChild(b);return b;
+    const b=el('button','bell',bellSVG(N.letter));
+    b.dataset.id=id;b.style.setProperty('--c',N.c);
+    b.setAttribute('aria-label',`Sino ${N.letter}, ${N.say}`);w.appendChild(b);return b;
   });
   const fire=b=>{ac();b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');onPress(b.dataset.id,b,bs);};
   bs.forEach(b=>{
@@ -644,7 +670,7 @@ const INTROS={
   ],
   notes:L=>{
     const st=[];const sp=Math.min(80,470/L.pool.length);
-    if(L.plain)st.push({text:'Agora as notas tiraram a roupa colorida! Olhe bem onde cada uma mora na casinha. O xilofone continua colorido para ajudar.',
+    if(L.plain)st.push({text:'Agora as notas tiraram a roupa colorida! Olhe bem onde cada uma mora na casinha. Os sinos continuam coloridos para ajudar.',
       stage:staff(L.pool.map(id=>({id,plain:true})),{x0:140,sp}),sound:()=>playSeq(L.pool,500)});
     (L.fresh||[]).forEach(id=>st.push({text:DESC[id],stage:one({id,hl:true}),sound:()=>tone(NOTES[id].f,.9)}));
     if(!L.plain)st.push({text:'Escuta todas juntas, subindo a escadinha!',stage:staff(L.pool.map(id=>({id})),{x0:140,sp}),sound:()=>playSeq(L.pool,500)});
@@ -658,7 +684,7 @@ const INTROS={
     const st=`<div class="songwrap">${songSVG(L.melody)}</div>`;
     return [
       {text:`Vamos tocar ${L.title}! Escuta a música primeiro.`,stage:st,sound:()=>playMelody(L.melody,'#stage')},
-      {text:'Agora é a sua vez! Toque no xilofone a nota que está brilhando. As notas vazadinhas são compridas.',stage:st}
+      {text:'Agora é a sua vez! Toque no sino da nota que está brilhando. As notas vazadinhas são compridas.',stage:st}
     ];
   }
 };
@@ -709,9 +735,9 @@ const ROUNDS={
   notes:L=>{
     let id;do{id=(L.fresh&&Math.random()<.5)?rand(L.fresh):rand(L.pool);}while(id===G.last&&L.pool.length>1);G.last=id;
     $('#stage').innerHTML=one({id,plain:L.plain});
-    ask('Qual é essa nota? Toque no xilofone!');
+    ask('Qual é essa nota? Toque no sino!');
     const a=$('#answers');a.innerHTML='';
-    a.appendChild(xylo(L.pool,(pid,b,all)=>{
+    a.appendChild(bells(L.pool,(pid,b,all)=>{
       if(G.busy)return;tone(NOTES[pid].f,.8);
       if(pid===id){
         all.forEach(x=>x.classList.remove('hint'));
@@ -738,7 +764,7 @@ const ROUNDS={
     mark();
     const pool=ORDER.filter(id=>mel.some(m=>m[0]===id));
     const a=$('#answers');a.innerHTML='';
-    a.appendChild(xylo(pool,(pid,b,all)=>{
+    a.appendChild(bells(pool,(pid,b,all)=>{
       if(G.busy)return;const exp=mel[pos];
       tone(NOTES[pid].f,(pid===exp[0]&&exp[1]===2)?1.2:.6);
       if(pid===exp[0]){
@@ -766,7 +792,7 @@ function finish(){
   const ss=[...w.querySelectorAll('.win-stars span')];ss.forEach(s=>s.classList.remove('on'));
   for(let k=0;k<st;k++)later(()=>{ss[k].classList.add('on');tone([784,988,1175][k],.4,0,.2,'sine');},500+k*450);
   const hasNext=G.i+1<LEVELS.length;
-  $('#winNext').textContent=hasNext?'Próxima fase ▶':'Xilofone livre 🎶';
+  $('#winNext').textContent=hasNext?'Próxima fase ▶':'Sinos livres 🔔';
   confetti();
   later(()=>say(`Parabéns! Você ganhou ${st} ${st>1?'estrelas':'estrela'}!`),300);
 }
@@ -781,7 +807,7 @@ function confetti(){
   }
 }
 
-/* ---------- xilofone livre ---------- */
+/* ---------- sinos livres ---------- */
 let freeList=[];
 function freeDraw(){
   const n=freeList.length;
@@ -790,13 +816,13 @@ function freeDraw(){
 function freeInit(){
   freeDraw();
   const a=$('#freeKeys');a.innerHTML='';
-  a.appendChild(xylo(ORDER,id=>{
+  a.appendChild(bells(ORDER,id=>{
     tick();tone(NOTES[id].f,.9);
     freeList.push(id);if(freeList.length>8)freeList.shift();
     freeDraw();say(NOTES[id].say);
   }));
 }
-$('#freePlay').onclick=()=>{ac();if(!freeList.length){say('Toque algumas notas no xilofone primeiro!');return;}tick();freeDraw();playMelody(freeList.map(id=>[id,1]),'#freeStage');};
+$('#freePlay').onclick=()=>{ac();if(!freeList.length){say('Toque algumas notas nos sinos primeiro!');return;}tick();freeDraw();playMelody(freeList.map(id=>[id,1]),'#freeStage');};
 $('#freeClear').onclick=()=>{tick();freeList=[];freeDraw();};
 
 /* ---------- pais ---------- */
@@ -822,7 +848,7 @@ $('#goBtn').onclick=()=>{
 };
 $('#homeBtn').onclick=()=>show('map');
 $('#freeHome').onclick=()=>show('map');
-$('#freeBtn').onclick=()=>{ac();show('free');say('Toque no xilofone e veja a nota aparecer na pauta!');};
+$('#freeBtn').onclick=()=>{ac();show('free');say('Toque nos sinos e veja a nota aparecer na pauta!');};
 $('#againBtn').onclick=()=>{ac();if(G&&G.repeat&&!G.busy){tick();G.repeat();}};
 $('#bubble').onclick=()=>$('#againBtn').click();
 $('#winNext').onclick=()=>{ac();if(G.i+1<LEVELS.length)startLevel(G.i+1);else{show('free');}};

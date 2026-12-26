@@ -29,7 +29,7 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 | 10 | ⭐ Brilha, brilha, estrelinha | Tocar uma música lendo a partitura |
 | 11 | 🎻 Ode à Alegria | Tocar uma música lendo a partitura |
 
-Há também o **Xilofone livre**, em que cada nota tocada aparece na pauta.
+Há também o modo **Sinos livres**, em que cada nota tocada aparece na pauta.
 
 ## Para os pais
 
